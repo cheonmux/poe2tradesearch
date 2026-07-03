@@ -158,6 +158,10 @@ namespace Poe2TradeSearch
 
         [DllImport("user32.dll")] internal static extern IntPtr GetForegroundWindow();
 
+        [DllImport("user32.dll")] internal static extern IntPtr WindowFromPoint(System.Drawing.Point point);
+
+        [DllImport("user32.dll")] internal static extern IntPtr GetAncestor(IntPtr hWnd, uint gaFlags);
+
         [DllImport("user32.dll")] internal static extern bool SetForegroundWindow(IntPtr hWnd);
 
         [StructLayout(LayoutKind.Sequential)]
@@ -669,6 +673,15 @@ namespace Poe2TradeSearch
     {
         internal static event EventHandler MouseAction = delegate { };
 
+        // 게임(POE2) 클릭 감지 — 시세 창 자동 내림용. 훅 설치 스레드(UI)에서 발생.
+        internal static event EventHandler GameClicked = delegate { };
+
+        // 시세 창(자기 자신) hwnd — 이 창 위 클릭은 GameClicked 대상에서 제외
+        internal static IntPtr OwnerHwnd = IntPtr.Zero;
+
+        // Ctrl+휠 창고 탭 이동 on/off — 훅은 클릭 감지용으로 상시 동작하므로 휠 처리만 이 플래그로 게이트
+        internal static bool CtrlWheelEnabled = false;
+
         internal static void Start()
         {
             if (_hookID != IntPtr.Zero) Stop();
@@ -695,7 +708,8 @@ namespace Poe2TradeSearch
         {
             if (nCode >= 0)
             {
-                if ((MouseMessages)wParam == MouseMessages.WM_MOUSEWHEEL &&
+                if (CtrlWheelEnabled &&
+                    (MouseMessages)wParam == MouseMessages.WM_MOUSEWHEEL &&
                     (Native.GetKeyState(VK_CONTROL) & 0x100) != 0)
                 {
                     if (Native.GetForegroundWindow().Equals(Native.FindWindow(RS.PoeClass, RS.PoeCaption)))
@@ -710,12 +724,29 @@ namespace Poe2TradeSearch
                         return new IntPtr(1);
                     }
                 }
+                else if ((MouseMessages)wParam == MouseMessages.WM_LBUTTONDOWN && OwnerHwnd != IntPtr.Zero)
+                {
+                    // POE2가 포그라운드인 상태에서 시세 창이 아닌 곳(=게임 화면)을 클릭 → 시세 창 내림 신호.
+                    // 포그라운드 전환 이벤트가 아닌 클릭 자체를 신호로 쓰므로 창 표시 직후 오발동이 없다.
+                    if (Native.GetForegroundWindow().Equals(Native.FindWindow(RS.PoeClass, RS.PoeCaption)))
+                    {
+                        try
+                        {
+                            var hookStruct = (MSLLHOOKSTRUCT)System.Runtime.InteropServices.Marshal.PtrToStructure(lParam, typeof(MSLLHOOKSTRUCT));
+                            IntPtr root = Native.GetAncestor(Native.WindowFromPoint(hookStruct.pt), GA_ROOT);
+                            if (root != OwnerHwnd)
+                                GameClicked(null, EventArgs.Empty);
+                        }
+                        catch { }
+                    }
+                }
                 WinMain.mMouseHookCallbackTime = DateTime.Now;
             }
             return Native.CallNextHookEx(_hookID, nCode, wParam, lParam);
         }
 
         private const int VK_CONTROL = 0x11;
+        private const uint GA_ROOT = 2;
 
         public class MouseEventArgs : EventArgs
         {
@@ -735,6 +766,7 @@ namespace Poe2TradeSearch
         private enum MouseMessages
         {
             WM_MOUSEWHEEL = 0x020A,
+            WM_LBUTTONDOWN = 0x0201,
         }
     }
 }

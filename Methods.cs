@@ -1715,7 +1715,7 @@ private ParserDictionary GetExchangeItem(string id)
                     RemoveRegisterHotKey();
             }
 
-            if (!mPausedHotKey && mConfigData.Options.UseCtrlWheel)
+            if (!mPausedHotKey)
             {
                 TimeSpan diff = DateTime.Now - mMouseHookCallbackTime;
                 if (diff.Ticks > 3000000000) // 5분간 콜백 없으면 훅 재등록
@@ -1740,6 +1740,20 @@ private ParserDictionary GetExchangeItem(string id)
                 catch { }
                 mHotkeyProcBlock = false;
             }
+        }
+
+        // 시세 창이 떠 있는 동안 게임(POE2) 화면 클릭 → 창 자동 숨김.
+        // 훅 처리 지연 방지 + 재진입 회피를 위해 Dispatcher로 넘겨 처리.
+        private void GameClickEvent(object sender, EventArgs e)
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (this.Visibility == Visibility.Visible)
+                {
+                    mHideTimer.Stop();
+                    this.Visibility = Visibility.Hidden;
+                }
+            }));
         }
 
         private static readonly System.Collections.Generic.Dictionary<string, string> sCurrencyShortNames

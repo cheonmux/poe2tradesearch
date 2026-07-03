@@ -152,6 +152,7 @@ namespace Poe2TradeSearch
             mMainHwnd = new WindowInteropHelper(this).Handle;
             mHwndSource = HwndSource.FromHwnd(mMainHwnd);
             mHwndSource.AddHook(new HwndSourceHook(WndProc));
+            MouseHook.OwnerHwnd = mMainHwnd;
 
             if (mAdministrator)
             {
@@ -171,12 +172,12 @@ namespace Poe2TradeSearch
                 //EventHook.EventAction += new EventHandler(WinEvent);
                 //EventHook.Start();
 
-                if (mConfigData.Options.UseCtrlWheel)
-                {
-                    mMouseHookCallbackTime = DateTime.Now;
-                    MouseHook.MouseAction += new EventHandler(MouseEvent);
-                    MouseHook.Start();
-                }
+                // 마우스 훅 상시 등록: 게임 클릭 시 시세 창 자동 숨김 + (옵션) Ctrl+휠 탭 이동
+                MouseHook.CtrlWheelEnabled = mConfigData.Options.UseCtrlWheel;
+                MouseHook.MouseAction += new EventHandler(MouseEvent);
+                MouseHook.GameClicked += new EventHandler(GameClickEvent);
+                mMouseHookCallbackTime = DateTime.Now;
+                MouseHook.Start();
 
                 DispatcherTimer timer = new DispatcherTimer();
                 timer.Interval = TimeSpan.FromMilliseconds(1000);
@@ -596,22 +597,9 @@ namespace Poe2TradeSearch
                 RS.ServerLang = (byte)dlg.TradeServer;
                 SetSearchButtonText(RS.ServerLang == 0);
 
-                bool prevCtrlWheel = mConfigData.Options.UseCtrlWheel;
+                // 훅 자체는 클릭 감지용으로 상시 유지 — 휠 처리만 플래그로 on/off
                 mConfigData.Options.UseCtrlWheel = dlg.UseCtrlWheel;
-                if (prevCtrlWheel != dlg.UseCtrlWheel)
-                {
-                    if (dlg.UseCtrlWheel)
-                    {
-                        mMouseHookCallbackTime = DateTime.Now;
-                        MouseHook.MouseAction += new EventHandler(MouseEvent);
-                        MouseHook.Start();
-                    }
-                    else
-                    {
-                        MouseHook.MouseAction -= new EventHandler(MouseEvent);
-                        MouseHook.Stop();
-                    }
-                }
+                MouseHook.CtrlWheelEnabled = dlg.UseCtrlWheel;
 
                 mConfigData.Options.UiScale = dlg.UiScale;
                 ApplyUiScale();
