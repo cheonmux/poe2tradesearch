@@ -135,6 +135,10 @@ namespace Poe2TradeSearch
             [DataMember(Name = "league")]
             internal string League = null;
 
+            // 거래소 서버. 0=한국(카카오게임즈), 1=글로벌(pathofexile.com)
+            [DataMember(Name = "trade_server")]
+            internal int TradeServer = 0;
+
             [DataMember(Name = "customCommands")]
             internal CustomCommand[] CustomCommands;
 

@@ -142,12 +142,11 @@ namespace Poe2TradeSearch
 
     internal static class Native
     {
-        [DllImport("user32.dll")] internal static extern IntPtr SetClipboardViewer(IntPtr hWnd);
+        [DllImport("user32.dll")] internal static extern bool AddClipboardFormatListener(IntPtr hWnd);
 
-        [DllImport("user32.dll")] internal static extern bool ChangeClipboardChain(IntPtr hWnd, IntPtr hWndNext);
+        [DllImport("user32.dll")] internal static extern bool RemoveClipboardFormatListener(IntPtr hWnd);
 
-        internal const int WM_DRAWCLIPBOARD = 0x0308;
-        internal const int WM_CHANGECBCHAIN = 0x030D;
+        internal const int WM_CLIPBOARDUPDATE = 0x031D;
         internal const int WM_SYSCOMMAND = 0x0112;
         internal const int SC_MINIMIZE = 0xF020;
 

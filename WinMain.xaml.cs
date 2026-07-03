@@ -17,7 +17,7 @@ namespace Poe2TradeSearch
     public partial class WinMain : Window
     {
         private static IntPtr mMainHwnd;
-        private IntPtr mNextClipBoardViewerHWnd = IntPtr.Zero;
+        private bool mClipboardListenerRegistered = false;
         private static bool mInstalledHotKey = false;
         public static bool mPausedHotKey = false;
         private Thread mGamePadThread;
@@ -26,6 +26,7 @@ namespace Poe2TradeSearch
         public static DateTime mMouseHookCallbackTime;
         private bool mHotkeyProcBlock = false;
         private bool mClipboardBlock = false;
+        private bool mIsProcessingClipboard = false;
         private bool mIsEscHiding = false;
         private volatile bool mLockUpdatePrice = false;
         private HwndSource mHwndSource = null;
@@ -95,7 +96,7 @@ namespace Poe2TradeSearch
             /////////////
             RS.ServerType = RS.ServerType == "" ? mConfigData.Options.League : RS.ServerType;
             RS.ServerType = RS.ServerType.Replace(" ", "%20");
-            RS.ServerLang = 0; // 한국 서버 고정
+            RS.ServerLang = (byte)(mConfigData.Options.TradeServer == 1 ? 1 : 0); // 0=한국(카카오), 1=글로벌
 
             ComboBox[] cbs = { cbOrbs, cbSplinters, cbCorrupt, cbInfluence1, cbInfluence2 };
             foreach (ComboBox cb in cbs)
@@ -190,7 +191,7 @@ namespace Poe2TradeSearch
 
             if (!mDisableClip)
             {
-                mNextClipBoardViewerHWnd = Native.SetClipboardViewer(mMainHwnd);
+                mClipboardListenerRegistered = Native.AddClipboardFormatListener(mMainHwnd);
             }
 
             if (GamePad.IsConnected())
@@ -412,8 +413,10 @@ namespace Poe2TradeSearch
 
         private void TkPrice_Mouse_EnterOrLeave(object sender, System.Windows.Input.MouseEventArgs e)
         {
+            // MouseLeave 시 기본색 = 사용자 글자색(AppTextBoxText)
             tkPriceInfo.Foreground = tkPriceCount.Foreground =
-                e.RoutedEvent.Name == "MouseEnter" ? System.Windows.SystemColors.HighlightBrush : System.Windows.SystemColors.WindowTextBrush;
+                e.RoutedEvent.Name == "MouseEnter" ? System.Windows.SystemColors.HighlightBrush
+                : (System.Windows.Media.Brush)System.Windows.Application.Current.Resources["AppTextBoxText"];
         }
 
         private void TkPrice_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -506,7 +509,7 @@ namespace Poe2TradeSearch
 
         private void cbName_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            SetSearchButtonText(true);
+            SetSearchButtonText(RS.ServerLang == 0);
         }
 
         private void Button_Click_4(object sender, RoutedEventArgs e)
@@ -567,7 +570,7 @@ namespace Poe2TradeSearch
                 remainingKeycode = remainingShortcut?.Keycode ?? 0;
             }
 
-            WinSetting dlg = new WinSetting(useAutoClip, currentKeycode, currentCtrl, currentHideDelay, mConfigData.Options.League, mConfigData.Options.UseCtrlWheel, mConfigData.Options.UiScale, mConfigData.Options.GamePadEnabled, mConfigData.Options.GamePadButton, hideoutKeycode, remainingKeycode, mConfigData.Options.BackgroundColor, mConfigData.Options.TextColor, mConfigData.Options.CustomCommands);
+            WinSetting dlg = new WinSetting(useAutoClip, currentKeycode, currentCtrl, currentHideDelay, mConfigData.Options.League, mConfigData.Options.TradeServer, mConfigData.Options.UseCtrlWheel, mConfigData.Options.UiScale, mConfigData.Options.GamePadEnabled, mConfigData.Options.GamePadButton, hideoutKeycode, remainingKeycode, mConfigData.Options.BackgroundColor, mConfigData.Options.TextColor, mConfigData.Options.CustomCommands);
             dlg.Owner = this;
 
             if (dlg.ShowDialog() == true)
@@ -587,6 +590,11 @@ namespace Poe2TradeSearch
                     mConfigData.Options.League = dlg.League;
                     RS.ServerType = dlg.League.Replace(" ", "%20");
                 }
+
+                // 거래소 서버 전환 (0=한국, 1=글로벌)
+                mConfigData.Options.TradeServer = dlg.TradeServer;
+                RS.ServerLang = (byte)dlg.TradeServer;
+                SetSearchButtonText(RS.ServerLang == 0);
 
                 bool prevCtrlWheel = mConfigData.Options.UseCtrlWheel;
                 mConfigData.Options.UseCtrlWheel = dlg.UseCtrlWheel;
@@ -666,15 +674,18 @@ namespace Poe2TradeSearch
         {
             try
             {
-                // 글자색 커스터마이징은 일부 요소 미적용 이슈로 임시 비활성(설정 UI도 숨김).
-                // 저장된 TextColor 값과 무관하게 항상 검정으로 고정 — 어두운 배경에서 흰 바탕 묻힘 등 방지.
-                // (수정 완료 시 아래 한 줄을 mConfigData.Options.TextColor 기반으로 되돌리면 복구됨)
-                string hex = "#000000";
+                // 글자색 1단계: 사용자 색은 TextBox 전용 브러시(AppTextBoxText)에만 적용.
+                // 그 외 요소(AppText: TextBlock/CheckBox/Label/시세 목록)와 버튼은 검정 고정.
+                // 이후 단계에서 요소별로 하나씩 확대 예정.
+                string hex = mConfigData.Options.TextColor;
+                if (string.IsNullOrEmpty(hex)) hex = "#000000";
                 var color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex);
                 var brush = new System.Windows.Media.SolidColorBrush(color);
                 brush.Freeze();
-                System.Windows.Application.Current.Resources["AppText"] = brush;
-                // ListBox 문자열 아이템은 ListBox.Foreground를 따름 → 직접 지정.
+                System.Windows.Application.Current.Resources["AppTextBoxText"] = brush;
+
+                System.Windows.Application.Current.Resources["AppText"] = System.Windows.Media.Brushes.Black;
+                // 시세 목록(ListBox) 문자열 아이템은 ListBox.Foreground를 따름 → 사용자 색 직접 지정.
                 if (liPrice != null) liPrice.Foreground = brush;
             }
             catch { }
@@ -719,16 +730,17 @@ namespace Poe2TradeSearch
             if (useAutoClip && wasAutoClip == false)
             {
                 // 수동 → 자동: 클립보드 감시 등록
-                if (mNextClipBoardViewerHWnd != IntPtr.Zero)
-                    Native.ChangeClipboardChain(mMainHwnd, mNextClipBoardViewerHWnd);
-                mNextClipBoardViewerHWnd = Native.SetClipboardViewer(mMainHwnd);
+                if (!mClipboardListenerRegistered)
+                    mClipboardListenerRegistered = Native.AddClipboardFormatListener(mMainHwnd);
             }
             else if (!useAutoClip && wasAutoClip)
             {
                 // 자동 → 수동: 클립보드 감시 해제
-                if (mNextClipBoardViewerHWnd != IntPtr.Zero)
-                    Native.ChangeClipboardChain(mMainHwnd, mNextClipBoardViewerHWnd);
-                mNextClipBoardViewerHWnd = IntPtr.Zero;
+                if (mClipboardListenerRegistered)
+                {
+                    Native.RemoveClipboardFormatListener(mMainHwnd);
+                    mClipboardListenerRegistered = false;
+                }
             }
 
             // Config.txt 저장
@@ -814,8 +826,11 @@ namespace Poe2TradeSearch
                 mHwndSource = null;
             }
 
-            if (mNextClipBoardViewerHWnd != IntPtr.Zero)
-                Native.ChangeClipboardChain(mMainHwnd, mNextClipBoardViewerHWnd);
+            if (mClipboardListenerRegistered)
+            {
+                Native.RemoveClipboardFormatListener(mMainHwnd);
+                mClipboardListenerRegistered = false;
+            }
 
             if (mAdministrator && mConfigData != null)
             {

@@ -8,6 +8,9 @@
              XAML 전체가 {DynamicResource}로 참조 → 한 곳만 바꾸면 전부 반영(누락 없음). -->
         <SolidColorBrush x:Key="AppBackground" Color="#F0F0F0"/>
         <SolidColorBrush x:Key="AppText" Color="#000000"/>
+        <!-- 글자색 1단계: TextBox 전용 글자색. 설정의 '글자색'은 이 브러시만 갱신하고
+             AppText(그 외 요소)는 검정 고정 → 버튼/체크박스 등은 영향 없음. -->
+        <SolidColorBrush x:Key="AppTextBoxText" Color="#000000"/>
         <!-- 버튼 커스텀 템플릿은 ⚙ 등 아이콘 버튼 모양을 깨뜨려 제거.
              글자색 기능 임시 비활성 상태라 버튼은 기본 모양 유지. -->
     </Application.Resources>

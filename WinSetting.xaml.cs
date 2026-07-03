@@ -10,6 +10,7 @@ namespace Poe2TradeSearch
         public bool UseCtrl { get; private set; }
         public int HideDelay { get; private set; }
         public string League { get; private set; }
+        public int TradeServer { get; private set; }
         public bool UseCtrlWheel { get; private set; }
         public double UiScale { get; private set; }
         public bool GamePadEnabled { get; private set; }
@@ -32,7 +33,7 @@ namespace Poe2TradeSearch
             ("F9",  120), ("F10", 121), ("F11", 122), ("F12", 123),
         };
 
-        internal WinSetting(bool useAutoClip, int currentKeycode, bool currentCtrl, int hideDelay, string currentLeague, bool useCtrlWheel, double uiScale, bool gamePadEnabled, string gamePadButton, int hideoutKeycode, int remainingKeycode, string backgroundColor, string textColor, WinMain.CustomCommand[] customCommands)
+        internal WinSetting(bool useAutoClip, int currentKeycode, bool currentCtrl, int hideDelay, string currentLeague, int tradeServer, bool useCtrlWheel, double uiScale, bool gamePadEnabled, string gamePadButton, int hideoutKeycode, int remainingKeycode, string backgroundColor, string textColor, WinMain.CustomCommand[] customCommands)
         {
             InitializeComponent();
             UseAutoClip = useAutoClip;
@@ -40,6 +41,7 @@ namespace Poe2TradeSearch
             UseCtrl = currentCtrl;
             HideDelay = hideDelay;
             League = currentLeague ?? "Runes of Aldur";
+            TradeServer = tradeServer == 1 ? 1 : 0;
             UseCtrlWheel = useCtrlWheel;
             UiScale = uiScale <= 0 ? 1.0 : uiScale;
             GamePadEnabled = gamePadEnabled;
@@ -90,6 +92,8 @@ namespace Poe2TradeSearch
                 }
             }
             if (cbLeague.SelectedIndex < 0) cbLeague.SelectedIndex = 0;
+
+            cbTradeServer.SelectedIndex = TradeServer;
 
             // 글자 크기(UI 배율): Tag(문자열 실수)를 현재 값과 매칭해 선택
             foreach (System.Windows.Controls.ComboBoxItem item in cbUiScale.Items)
@@ -350,6 +354,7 @@ namespace Poe2TradeSearch
             HideDelay = int.TryParse(tbHideDelay.Text, out hd) ? hd : 5;
 
             League = (cbLeague.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content.ToString() ?? "Runes of Aldur";
+            TradeServer = cbTradeServer.SelectedIndex == 1 ? 1 : 0;
             UseCtrlWheel = ckUseCtrlWheel.IsChecked == true;
 
             // 글자 크기(UI 배율): 선택 항목 Tag 파싱(실패 시 1.0)

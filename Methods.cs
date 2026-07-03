@@ -6,6 +6,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -105,7 +106,7 @@ namespace Poe2TradeSearch
         private void SetSearchButtonText(bool is_kor)
         {
             bool isExchange = bdExchange.Visibility == Visibility.Visible && (cbOrbs.SelectedIndex > 0 || cbSplinters.SelectedIndex > 0);
-            btnSearch.Content = "거래소에서 " + (isExchange ? "대량 " : "") + "찾기";
+            btnSearch.Content = (is_kor ? "" : "글로벌 ") + "거래소에서 " + (isExchange ? "대량 " : "") + "찾기";
         }
 
         private void setDPS(string physical, string elemental, string chaos, string quality, string perSecond, double phyDmgIncr, double speedIncr)
@@ -276,14 +277,10 @@ namespace Poe2TradeSearch
                                     string nextTrim = asOpt[nj].Trim();
                                     if (nextTrim == "" || nextTrim.StartsWith("{")) break;
                                     accum = accum + "\n" + Regex.Replace(asOpt[nj], @"\s*—\s*변경이 불가능한 값$", "").Trim();
-                                    string candNorm = Regex.Replace(accum, @"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+", "#");
-                                    bool exists = false;
-                                    foreach (DataResult dr in mFilterData[z].Result)
-                                    {
-                                        if (Array.Exists(dr.Entries, x => x.Text == accum
-                                            || Regex.Replace(x.Text, @"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+", "#") == candNorm))
-                                        { exists = true; break; }
-                                    }
+                                    // 색인 조회: accum(원문) 또는 candNorm(숫자→#)이 데이터에 존재하는지.
+                                    // 색인 키는 숫자→# + 끝(접미)제거 + 소문자 → 두 형태 모두 같은 키로 귀결.
+                                    bool exists = mFilterIndex[z] != null
+                                        && mFilterIndex[z].ContainsKey(FilterIndexKey(accum));
                                     if (exists) consumed = nj - j; // 일치하면 여기까지 채택 (계속 더 길게도 시도)
                                 }
                                 if (consumed > 0)
@@ -341,7 +338,17 @@ namespace Poe2TradeSearch
                                     // 끝에 카테고리 접미(호신부)/(플라스크)/(특정) 등을 선택적으로 허용.
                                     Regex rgx = new Regex("^" + input + @"(\([^()]+\))?$", RegexOptions.IgnoreCase);
 
-                                    foreach (DataResult data_result in mFilterData[z].Result)
+                                    // 색인으로 후보 DataResult만 추림: input을 색인 키로 변환해 조회.
+                                    // (기존엔 mFilterData[z].Result 전체를 mod마다 선형 스캔 → 병목)
+                                    // 조회 실패 대비: 후보가 없으면 결과 없음(기존에도 매칭 0이던 케이스).
+                                    string lookupKey = FilterIndexKey(optMatch);
+                                    var candResults = new List<DataResult>();
+                                    if (mFilterIndex[z] != null && mFilterIndex[z].TryGetValue(lookupKey, out var candList))
+                                    {
+                                        foreach (FilterIndexEntry fe in candList)
+                                            if (!candResults.Contains(fe.Result)) candResults.Add(fe.Result);
+                                    }
+                                    foreach (DataResult data_result in candResults)
                                     {
                                         // 데이터 텍스트의 고정 숫자("1회 추가")도 #자리로 취급해 매칭.
                                         DataEntrie[] entries = Array.FindAll(data_result.Entries, x =>
@@ -483,65 +490,61 @@ namespace Poe2TradeSearch
                                             }
                                         }
                                     }
-
                                     if (filter != null)
                                     {
-                                        ((ComboBox)this.FindName("cbOpt" + k)).SelectedValue = RS.lFilterType["crafted"];
-                                        int selidx = ((ComboBox)this.FindName("cbOpt" + k)).SelectedIndex;
+                                        // FindName은 WPF 네임스코프를 매번 뒤지는 비싼 호출 → mod마다 컨트롤별 1회만 찾아 재사용.
+                                        // (이전엔 cbOpt를 15회+ 호출해 옵션 많은 레어템에서 ~800ms 소요. docs/ctrlc-freeze-parsing-perf.md)
+                                        ComboBox cbOpt = (ComboBox)this.FindName("cbOpt" + k);
+                                        CheckBox chkRes = (CheckBox)this.FindName("tbOpt" + k + "_3");
+
+                                        cbOpt.SelectedValue = RS.lFilterType["crafted"];
+                                        int selidx = cbOpt.SelectedIndex;
 
                                         if (crafted && selidx > -1)
                                         {
                                             SetFilterObjectColor(k, System.Windows.Media.Brushes.Blue);
-                                            ((ComboBox)this.FindName("cbOpt" + k)).SelectedIndex = selidx;
+                                            cbOpt.SelectedIndex = selidx;
                                         }
                                         else
                                         {
-                                            ((ComboBox)this.FindName("cbOpt" + k)).SelectedValue = RS.lFilterType["pseudo"];
-                                            selidx = ((ComboBox)this.FindName("cbOpt" + k)).SelectedIndex;
+                                            cbOpt.SelectedValue = RS.lFilterType["pseudo"];
+                                            selidx = cbOpt.SelectedIndex;
 
-                                            if (selidx == -1 && ((ComboBox)this.FindName("cbOpt" + k)).Items.Count > 0)
+                                            if (selidx == -1 && cbOpt.Items.Count > 0)
                                             {
-                                                FilterEntrie filterEntrie = (FilterEntrie)((ComboBox)this.FindName("cbOpt" + k)).Items[0];
+                                                FilterEntrie filterEntrie = (FilterEntrie)cbOpt.Items[0];
                                                 string[] id_split = filterEntrie.ID.Split('.');
                                                 if (id_split.Length == 2 && RS.lPseudo.ContainsKey(id_split[1]))
                                                 {
-                                                    ((ComboBox)this.FindName("cbOpt" + k)).Items.Add(new FilterEntrie("pseudo." + RS.lPseudo[id_split[1]], RS.lFilterType["pseudo"]));
+                                                    cbOpt.Items.Add(new FilterEntrie("pseudo." + RS.lPseudo[id_split[1]], RS.lFilterType["pseudo"]));
                                                 }
                                             }
 
-                                            selidx = ((ComboBox)this.FindName("cbOpt" + k)).Items.Count == 1 ? 0 : -1;
-
-                                            //if (is_captured_beast)
-                                            //{
-                                            //    ((ComboBox)this.FindName("cbOpt" + k)).SelectedValue = RS.lFilterType["monster"];
-                                            //    selidx = ((ComboBox)this.FindName("cbOpt" + k)).SelectedIndex;
-                                            //}
-                                            //else
+                                            selidx = cbOpt.Items.Count == 1 ? 0 : -1;
 
                                             // 인첸트, 제작은 다른 곳에서 다시 체크함
                                             string[] tmps = { !local_exists && mConfigData.Options.AutoSelectPseudo ? "pseudo" : "explicit", "explicit", "fractured" };
                                             foreach (string tmp in tmps)
                                             {
-                                                ((ComboBox)this.FindName("cbOpt" + k)).SelectedValue = RS.lFilterType[tmp];
-                                                if (((ComboBox)this.FindName("cbOpt" + k)).SelectedIndex > -1)
+                                                cbOpt.SelectedValue = RS.lFilterType[tmp];
+                                                if (cbOpt.SelectedIndex > -1)
                                                 {
-                                                    selidx = ((ComboBox)this.FindName("cbOpt" + k)).SelectedIndex;
+                                                    selidx = cbOpt.SelectedIndex;
                                                     break;
                                                 }
                                             }
 
-                                            ((ComboBox)this.FindName("cbOpt" + k)).SelectedIndex = selidx;
+                                            cbOpt.SelectedIndex = selidx;
                                         }
 
                                         if (i != baki)
                                         {
                                             baki = i;
                                         }
-
                                         ((TextBox)this.FindName("tbOpt" + k)).Text = filter.Text;
-                                        ((CheckBox)this.FindName("tbOpt" + k + "_3")).Visibility = resistance ? Visibility.Visible : Visibility.Hidden;
-                                        if (((CheckBox)this.FindName("tbOpt" + k + "_3")).Visibility == Visibility.Visible && mConfigData.Options.AutoCheckTotalres)
-                                            ((CheckBox)this.FindName("tbOpt" + k + "_3")).IsChecked = true;
+                                        chkRes.Visibility = resistance ? Visibility.Visible : Visibility.Hidden;
+                                        if (chkRes.Visibility == Visibility.Visible && mConfigData.Options.AutoCheckTotalres)
+                                            chkRes.IsChecked = true;
 
                                         if (min != 99999 && max != 99999)
                                         {
@@ -944,7 +947,9 @@ namespace Poe2TradeSearch
 
                     if (isWinShow || this.Visibility == Visibility.Visible)
                     {
-                        tkPriceInfo.Foreground = tkPriceCount.Foreground = SystemColors.WindowTextBrush;
+                        // 시세 정보/건수 기본색 = 사용자 글자색(AppTextBoxText)
+                        tkPriceInfo.Foreground = tkPriceCount.Foreground =
+                            (System.Windows.Media.Brush)System.Windows.Application.Current.Resources["AppTextBoxText"];
 
                         mLockUpdatePrice = false;
 
@@ -1092,8 +1097,9 @@ namespace Poe2TradeSearch
                 byte lang_type = mItemBaseName.LangType;
                 string Inherit = mItemBaseName.Ids.Length > 0 ? mItemBaseName.Ids[0] : "any";
 
-                JQ.Name = mItemBaseName.NameKR;
-                JQ.Type = mItemBaseName.TypeKR;
+                // 글로벌 서버는 영문 이름/타입으로 검색해야 함
+                JQ.Name = RS.ServerLang == 1 ? mItemBaseName.NameEN : mItemBaseName.NameKR;
+                JQ.Type = RS.ServerLang == 1 ? mItemBaseName.TypeEN : mItemBaseName.TypeKR;
 
                 JQ.Stats = new q_Stats[1] { new q_Stats { Type = "and", Filters = new q_Stats_filters[0] } };
                 JQ.Status.Option = "securable";
@@ -1121,12 +1127,9 @@ namespace Poe2TradeSearch
                     JQ.Filters.Equipment.Filters.RuneSockets.Max = itemOptions.SocketMax;
                 }
 
-                // type_filters: 퀄리티 체크시 포함
-                if (itemOptions.ChkQuality == true)
-                {
-                    JQ.Filters.Type.Filters.Quality.Min = itemOptions.QualityMin;
-                    JQ.Filters.Type.Filters.Quality.Max = itemOptions.QualityMax;
-                }
+                // type_filters: 퀄리티 체크시 포함, 미체크시 99999 → 직렬화 후 제거됨
+                JQ.Filters.Type.Filters.Quality.Min = itemOptions.ChkQuality == true ? itemOptions.QualityMin : 99999;
+                JQ.Filters.Type.Filters.Quality.Max = itemOptions.ChkQuality == true ? itemOptions.QualityMax : 99999;
 
                 // misc_filters: 부패/레벨 체크시에만 포함
                 bool useMisc = itemOptions.Corrupt != 0
@@ -1769,8 +1772,6 @@ private ParserDictionary GetExchangeItem(string id)
             // 시세 창이 떠 있고, 마우스가 창 위에 없고, 키보드 입력 중(입력 필드 편집)이 아닐 때만 카운트 시작.
             // hover 판정은 실시간 속성 this.IsMouseOver 사용(상태변수 stuck 방지).
             bool canStart = this.Visibility == Visibility.Visible && !this.IsMouseOver && !this.IsKeyboardFocusWithin;
-            // [HIDE-DEBUG] 재시작 게이트 상태 확인용 (해결 후 제거)
-            System.Diagnostics.Debug.WriteLine($"[HIDE-DEBUG] RestartHideTimer visible={this.Visibility == Visibility.Visible} mouseOver={this.IsMouseOver} kbFocus={this.IsKeyboardFocusWithin} => start={canStart}");
             if (canStart)
                 mHideTimer.Start();
         }
@@ -1792,8 +1793,6 @@ private ParserDictionary GetExchangeItem(string id)
         private void HideTimer_Tick(object sender, EventArgs e)
         {
             mHideTimer.Stop();
-            // [HIDE-DEBUG] Tick 시점 상태 확인용 (해결 후 제거)
-            System.Diagnostics.Debug.WriteLine($"[HIDE-DEBUG] HideTimer_Tick mouseOver={this.IsMouseOver} kbFocus={this.IsKeyboardFocusWithin} visible={this.Visibility == Visibility.Visible}");
             // hover/입력 중이면 숨기지 않음 (보류 풀리면 MouseLeave/포커스 변경에서 재시작)
             if (this.IsMouseOver || this.IsKeyboardFocusWithin) return;
             if (this.Visibility == Visibility.Visible)
@@ -1864,6 +1863,82 @@ private ParserDictionary GetExchangeItem(string id)
             mInstalledHotKey = false;
         }
 
+        private async void ProcessClipboardAsync()
+        {
+            if (mIsProcessingClipboard) return;
+            mIsProcessingClipboard = true;
+
+            try
+            {
+                string text = string.Empty;
+                // 최대 15번 재시도 (10ms 간격으로 총 150ms 대기)
+                for (int i = 0; i < 15; i++)
+                {
+                    try
+                    {
+                        if (Clipboard.ContainsText(TextDataFormat.UnicodeText))
+                        {
+                            text = Clipboard.GetText(TextDataFormat.UnicodeText);
+                            if (!string.IsNullOrEmpty(text))
+                                break;
+                        }
+                        else if (Clipboard.ContainsText(TextDataFormat.Text))
+                        {
+                            text = Clipboard.GetText(TextDataFormat.Text);
+                            if (!string.IsNullOrEmpty(text))
+                                break;
+                        }
+                    }
+                    catch
+                    {
+                        // 클립보드 락 등으로 실패한 경우 대기
+                    }
+                    await Task.Delay(10);
+                }
+
+                // 15번(150ms) 시도해서 모두 실패했을 때 실행되는 최종 지연 폴백
+                if (string.IsNullOrEmpty(text))
+                {
+                    await Task.Delay(100); // 100ms(0.1초) 추가 지연
+                    try
+                    {
+                        if (Clipboard.ContainsText(TextDataFormat.UnicodeText))
+                        {
+                            text = Clipboard.GetText(TextDataFormat.UnicodeText);
+                        }
+                        else if (Clipboard.ContainsText(TextDataFormat.Text))
+                        {
+                            text = Clipboard.GetText(TextDataFormat.Text);
+                        }
+                    }
+                    catch
+                    {
+                        // 최종 시도 실패는 무시
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(text))
+                {
+                    ItemTextParser(text);
+                }
+            }
+            catch (Exception ex)
+            {
+                string logPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
+                logPath = logPath.Remove(logPath.Length - 4) + ".log";
+                Exception cur = ex;
+                while (cur != null)
+                {
+                    System.IO.File.AppendAllText(logPath, string.Format("[CLIPBOARD_ASYNC] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
+                    cur = cur.InnerException;
+                }
+            }
+            finally
+            {
+                mIsProcessingClipboard = false;
+            }
+        }
+
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             if (msg == Native.WM_SYSCOMMAND && (wParam.ToInt32() & 0xFFF0) == Native.SC_MINIMIZE)
@@ -1873,28 +1948,13 @@ private ParserDictionary GetExchangeItem(string id)
                 return IntPtr.Zero;
             }
 
-            if (msg == Native.WM_DRAWCLIPBOARD)
+            if (msg == Native.WM_CLIPBOARDUPDATE)
             {
                 if (!mPausedHotKey && !mClipboardBlock)
                 {
                     if (Native.GetForegroundWindow().Equals(Native.FindWindow(RS.PoeClass, RS.PoeCaption)))
                     {
-                        try
-                        {
-                            if (Clipboard.ContainsText(TextDataFormat.UnicodeText) || Clipboard.ContainsText(TextDataFormat.Text))
-                                ItemTextParser(GetClipText(Clipboard.ContainsText(TextDataFormat.UnicodeText)));
-                        }
-                        catch (Exception ex)
-                        {
-                            string logPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
-                            logPath = logPath.Remove(logPath.Length - 4) + ".log";
-                            Exception cur = ex;
-                            while (cur != null)
-                            {
-                                System.IO.File.AppendAllText(logPath, string.Format("[WNDPROC] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
-                                cur = cur.InnerException;
-                            }
-                        }
+                        ProcessClipboardAsync();
                     }
                 }
             }

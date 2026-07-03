@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Windows;
 
 namespace Poe2TradeSearch
@@ -68,6 +69,18 @@ namespace Poe2TradeSearch
         private PoeData[] mFilterData = new PoeData[2];
         private PoeData[] mItemsData = new PoeData[2];
         private PoeData[] mStaticData = new PoeData[2];
+
+        // 파싱 성능: 필터 엔트리를 "숫자→# 정규화 + 끝 (접미) 제거" 키로 미리 색인.
+        // Ctrl+C 파싱 때 mFilterData[z].Result 전체 선형스캔 대신 이 딕셔너리로 후보만 뽑고,
+        // 기존 rgx.IsMatch 검증은 그대로 후보에 적용 → 결과 동일, 속도만 개선. (docs/ctrlc-freeze-parsing-perf.md B안)
+        private System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<FilterIndexEntry>>[] mFilterIndex
+            = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<FilterIndexEntry>>[2];
+
+        internal sealed class FilterIndexEntry
+        {
+            internal DataResult Result;
+            internal DataEntrie Entrie;
+        }
 
         private bool mDisableClip = false;
         private bool mAdministrator = false;
@@ -211,6 +224,7 @@ namespace Poe2TradeSearch
                     fs = null;
                     string json = reader.ReadToEnd();
                     mFilterData[0] = Json.Deserialize<PoeData>(json);
+                    BuildFilterIndex(0);
                 }
 
                 s = "FiltersEN.txt";
@@ -220,6 +234,7 @@ namespace Poe2TradeSearch
                     fs = null;
                     string json = reader.ReadToEnd();
                     mFilterData[1] = Json.Deserialize<PoeData>(json);
+                    BuildFilterIndex(1);
                 }
 
                 s = "ItemsKO.txt";
@@ -271,6 +286,64 @@ namespace Poe2TradeSearch
 
             outString = s;
             return true;
+        }
+
+        // 숫자(정수/소수)를 #로 치환. 매칭 로직 곳곳에서 쓰는 것과 동일한 패턴.
+        private static readonly Regex sNumToHash = new Regex(@"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+", RegexOptions.Compiled);
+        // 문자열 끝의 (접미) 1개 제거. rgx가 끝 (…)를 선택 허용하므로 색인 키에서 벗겨 후보를 넓게 잡는다.
+        private static readonly Regex sTrailParen = new Regex(@"\([^()]+\)$", RegexOptions.Compiled);
+        // input 정규화와 동일: (en)태그, (범위), 빈/텍스트괄호 제거. (Methods.cs 매칭부와 반드시 일치시킬 것)
+        private static readonly Regex sEnTag = new Regex(@" \([a-zA-Z]+\)", RegexOptions.Compiled);
+        private static readonly Regex sRangeParen = new Regex(@"\([+-]?[0-9]+\.?[0-9]*-[+-]?[0-9]+\.?[0-9]*\)", RegexOptions.Compiled);
+        private static readonly Regex sTextParen = new Regex(@"\([^()0-9]*\)", RegexOptions.Compiled);
+
+        // 색인/조회 공통 키. Methods.cs의 input 정규화 파이프라인과 동일하게 맞춰야 후보 누락이 없다:
+        //   (en)태그 제거 → (범위) 제거 → 텍스트/빈 괄호 제거 → 숫자→# → 끝(접미) 제거 → trim/소문자.
+        // rgx가 끝 (…)를 선택 허용하므로 색인/조회 양쪽에서 끝 괄호를 벗겨 같은 키로 귀결시킨다.
+        internal static string FilterIndexKey(string text)
+        {
+            string t = text ?? "";
+            t = sEnTag.Replace(t, "");
+            t = sRangeParen.Replace(t, "");
+            t = sTextParen.Replace(t, "");
+            t = sNumToHash.Replace(t, "#");
+            t = sTrailParen.Replace(t, "");
+            return t.Trim().ToLowerInvariant();
+        }
+
+        // FiltersKO/EN 로드 직후 1회 호출. 엔트리를 정규화 키로 색인한다.
+        // 한 엔트리는 (원문 텍스트 키)와 (숫자→# 키) 양쪽에 등록 — 기존 Array.FindAll이 두 형태 모두 매칭했기 때문.
+        private void BuildFilterIndex(int z)
+        {
+            var index = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<FilterIndexEntry>>();
+            if (mFilterData[z]?.Result != null)
+            {
+                foreach (DataResult dr in mFilterData[z].Result)
+                {
+                    if (dr.Entries == null) continue;
+                    foreach (DataEntrie e in dr.Entries)
+                    {
+                        var item = new FilterIndexEntry { Result = dr, Entrie = e };
+                        AddToFilterIndex(index, FilterIndexKey(e.Text), item);
+                    }
+                }
+            }
+            mFilterIndex[z] = index;
+        }
+
+        private static void AddToFilterIndex(
+            System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<FilterIndexEntry>> index,
+            string key, FilterIndexEntry item)
+        {
+            if (!index.TryGetValue(key, out var list))
+            {
+                list = new System.Collections.Generic.List<FilterIndexEntry>();
+                index[key] = list;
+            }
+            // 같은 (Result,Entrie) 중복 등록 방지
+            for (int i = 0; i < list.Count; i++)
+                if (ReferenceEquals(list[i].Entrie, item.Entrie) && ReferenceEquals(list[i].Result, item.Result)) return;
+            list.Add(item);
         }
     }
 }

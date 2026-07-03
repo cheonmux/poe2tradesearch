@@ -265,9 +265,10 @@ namespace Poe2TradeSearch
 
                     Dispatcher.BeginInvoke((Action)delegate ()
                     {
-                        // 구버전인 경우 텍스트를 빨간색으로 변경하고 툴팁 업데이트
+                        // 구버전인 경우 텍스트를 "현재 → 최신" 형식으로 변경하고 빨간색 표시
+                        tbVersion.Text = "v" + current.ToString(3) + " → v" + latest.ToString(3);
                         tbVersion.Foreground = System.Windows.Media.Brushes.Red;
-                        tbVersion.ToolTip = "새 버전(v" + latest.ToString(3) + ") 업데이트 가능 (클릭하여 다운로드)";
+                        tbVersion.ToolTip = "클릭하여 다운로드";
 
                         // 수동 클릭 시 혹은 업데이트 팝업을 직접 요청했을 때만 MessageBox 노출
                         if (manualClick)
