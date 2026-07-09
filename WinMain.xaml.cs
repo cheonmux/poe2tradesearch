@@ -174,6 +174,7 @@ namespace Poe2TradeSearch
 
                 // 마우스 훅 상시 등록: 게임 클릭 시 시세 창 자동 숨김 + (옵션) Ctrl+휠 탭 이동
                 MouseHook.CtrlWheelEnabled = mConfigData.Options.UseCtrlWheel;
+                ckMinTier.IsChecked = mConfigData.Options.SearchMinTier;
                 MouseHook.MouseAction += new EventHandler(MouseEvent);
                 MouseHook.GameClicked += new EventHandler(GameClickEvent);
                 mMouseHookCallbackTime = DateTime.Now;
@@ -458,6 +459,14 @@ namespace Poe2TradeSearch
         private void tkPriceInfo_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
         {
             tabControl1.SelectedIndex = tabControl1.SelectedIndex == 0 ? 1 : 0;
+        }
+
+        // 최저값 검색 토글: 설정에 저장. 파싱 시점(Ctrl+C)에 반영되므로 다음 복사부터 적용.
+        private void ckMinTier_Changed(object sender, RoutedEventArgs e)
+        {
+            if (mConfigData == null) return;
+            mConfigData.Options.SearchMinTier = ckMinTier.IsChecked == true;
+            SaveConfig();
         }
 
         private void tkPrice_ReSet(object sender, RoutedEventArgs e)

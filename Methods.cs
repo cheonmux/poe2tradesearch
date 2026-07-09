@@ -222,6 +222,9 @@ namespace Poe2TradeSearch
                         { PS.Vaal.Text[z] + " " + item_type, "" }
                     };
 
+                    // ── 1) mod 구획 파싱: "--------" 구획별 라인 → 옵션 dict + 필터 UI + itemfilters ──
+                    void ParseModSections()
+                    {
                     for (int i = 1; i < asData.Length; i++)
                     {
                         currentTier = ""; // Reset tier for each section
@@ -293,6 +296,11 @@ namespace Poe2TradeSearch
                                     j += consumed; // 병합한 줄들 건너뜀
                                 }
                             }
+
+                            // 최저값 검색: "41(39-42)" → "39". 같은 등급(tier)의 최소 굴림값으로 검색.
+                            // 범위 괄호가 없는 줄(일반 복사, 고정값 mod)은 매칭될 게 없어 그대로 통과.
+                            if (ckMinTier.IsChecked == true)
+                                optLine = Regex.Replace(optLine, @"[+-]?[0-9]+(?:\.[0-9]+)?\(([+-]?[0-9]+(?:\.[0-9]+)?)-[+-]?[0-9]+(?:\.[0-9]+)?\)", "$1");
 
                             string[] asTmp = Regex.Replace(optLine, @" \([\w\s]+\)\: ", ": ").Split(':');
 
@@ -600,9 +608,14 @@ namespace Poe2TradeSearch
                             }
                         }
                     }
+                    }
+                    ParseModSections();
 
+                    // ── 2) 빈 접두어/접미어 슬롯 자동 추가 ──
                     // 희귀/마법 아이템: 빈 접두어/접미어 슬롯 자동 추가 (지도 제외)
                     // 희귀 장비는 최대 3개씩, 주얼은 최대 2개씩. 마법은 접두/접미 각 1개.
+                    void AddEmptyAffixSlots()
+                    {
                     if ((rarity_id == "rare" || rarity_id == "magic") && cate_ids[0] != "map" && k < 10)
                     {
                         int maxAffix = rarity_id == "magic" ? 1 : (cate_ids[0] == "jewel" ? 2 : 3);
@@ -630,6 +643,8 @@ namespace Poe2TradeSearch
                             }
                         }
                     }
+                    }
+                    AddEmptyAffixSlots();
 
                     int alt_quality = 0;
                     bool is_blight = false;
@@ -665,6 +680,9 @@ namespace Poe2TradeSearch
                     int item_idx = -1;
                     int cate_idx = category != null ? Array.FindIndex(mItemsData[z].Result, x => x.Id.Equals(category.Key)) : -1;
 
+                    // ── 3) 카테고리/이름 확정: 예언·괴수·일반 분기 → mItemBaseName 채움 ──
+                    void ResolveItemBaseName()
+                    {
                     if (is_prophecy)
                     {
                         cate_ids = new string[] { "prophecy" };
@@ -762,13 +780,17 @@ namespace Poe2TradeSearch
                     mItemBaseName.NameKR = z == 0 || cate_idx == -1 || item_idx == -1 || rarity_id != "unique" ? item_name : mItemsData[0].Result[cate_idx].Entries[item_idx].Name;
                     mItemBaseName.TypeEN = z == 1 || cate_idx == -1 || item_idx == -1 ? item_type : mItemsData[1].Result[cate_idx].Entries[item_idx].Type;
                     mItemBaseName.TypeKR = z == 0 || cate_idx == -1 || item_idx == -1 ? item_type : mItemsData[0].Result[cate_idx].Entries[item_idx].Type;
-
+                    }
+                    ResolveItemBaseName();
 
                     string item_quality = Regex.Replace(lItemOption[PS.Quality.Text[z]], "[^0-9]", "");
                     bool by_type = cate_ids.Length > 1 && (cate_ids[0] == "weapon" || cate_ids[0] == "armour" || cate_ids[0] == "accessory");
 
                     bool is_fragment = cate_ids.Length > 1 && cate_ids[1] == "fragment";
 
+                    // ── 4) 필터 상세: 디테일 텍스트 or 자동체크/중복제거/DPS ──
+                    void ApplyModFilterUi()
+                    {
                     if (is_detail || is_fragment)
                     {
                         try
@@ -844,7 +866,12 @@ namespace Poe2TradeSearch
                                 );
                         }
                     }
+                    }
+                    ApplyModFilterUi();
 
+                    // ── 5) 이름/희귀도/교환·기타 UI 세팅 ──
+                    void ApplyItemInfoUi()
+                    {
                     cbName.SelectionChanged -= cbName_SelectionChanged;
                     cbName.Items.Clear();
                     cbName.Items.Add((Regex.Replace(mItemBaseName.NameKR, @"\([a-zA-Z\,\s']+\)$", "") + " " + Regex.Replace(mItemBaseName.TypeKR, @"\([a-zA-Z\,\s']+\)$", "")).Trim());
@@ -942,9 +969,14 @@ namespace Poe2TradeSearch
                             }
                         }
                     }
+                    }
+                    ApplyItemInfoUi();
 
                     bdDetail.Visibility = is_detail ? Visibility.Visible : Visibility.Hidden;
 
+                    // ── 6) 검색 실행 + 시세 창 표시 ──
+                    void StartSearchAndShow()
+                    {
                     if (isWinShow || this.Visibility == Visibility.Visible)
                     {
                         // 시세 정보/건수 기본색 = 사용자 글자색(AppTextBoxText)
@@ -992,6 +1024,8 @@ namespace Poe2TradeSearch
                         this.ShowActivated = false;
                         this.Visibility = Visibility.Visible;
                     }
+                    }
+                    StartSearchAndShow();
                 }
             }
             catch (Exception ex)

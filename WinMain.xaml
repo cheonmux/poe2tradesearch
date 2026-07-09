@@ -230,6 +230,8 @@
 
                     <CheckBox Name="ckUnidentify" Content="미확인" Foreground="{DynamicResource AppTextBoxText}" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" HorizontalAlignment="Left" Margin="192,275,0,0" VerticalAlignment="Top" Width="62" Checked="tkPrice_ReSet" Unchecked="tkPrice_ReSet" />
 
+                    <CheckBox Name="ckMinTier" Content="최저값" Foreground="{DynamicResource AppTextBoxText}" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" HorizontalAlignment="Left" Margin="250,275,0,0" VerticalAlignment="Top" Width="64" Checked="ckMinTier_Changed" Unchecked="ckMinTier_Changed" ToolTip="같은 등급의 최소 굴림값으로 검색 (게임 내 '고급 mod 설명' 필요). 다음 Ctrl+C부터 적용." />
+
                     <CheckBox Name="Synthesis" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" Content="결합" HorizontalAlignment="Left" Margin="255,275,-20,0" VerticalAlignment="Top" Width="146" Checked="tkPrice_ReSet" Unchecked="tkPrice_ReSet" Visibility="Collapsed" />
 
                     <Label Content="타락" HorizontalAlignment="Left" Margin="317,272,0,0" VerticalAlignment="Top" Padding="2,0,0,0" />

@@ -189,6 +189,10 @@ namespace Poe2TradeSearch
             [DataMember(Name = "use_ctrl_wheel")]
             internal bool UseCtrlWheel = false;
 
+            // mod 범위 최저값 검색: "41(39-42)" → 39로 검색 (고급 mod 설명 복사 시)
+            [DataMember(Name = "search_min_tier")]
+            internal bool SearchMinTier = false;
+
             // UI 배율(글자 크기). 1.0=100%, 1.15, 1.3, 1.5. ScaleTransform으로 전체 확대.
             [DataMember(Name = "ui_scale")]
             internal double UiScale = 1.0;
