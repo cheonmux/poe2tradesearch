@@ -297,10 +297,24 @@ namespace Poe2TradeSearch
                                 }
                             }
 
-                            // 최저값 검색: "41(39-42)" → "39". 같은 등급(tier)의 최소 굴림값으로 검색.
+                            // 최저값 검색: "41(39-42)" → "39", "+20%(18-24%)" → "+18%".
+                            // 같은 등급(tier)의 최소 굴림값으로 검색. 부호(+/-) 및 % 기호를 보존하여 stat 매칭 유지.
                             // 범위 괄호가 없는 줄(일반 복사, 고정값 mod)은 매칭될 게 없어 그대로 통과.
                             if (ckMinTier.IsChecked == true)
-                                optLine = Regex.Replace(optLine, @"[+-]?[0-9]+(?:\.[0-9]+)?\(([+-]?[0-9]+(?:\.[0-9]+)?)-[+-]?[0-9]+(?:\.[0-9]+)?\)", "$1");
+                            {
+                                optLine = Regex.Replace(optLine,
+                                    @"([+-]?)[0-9]+(?:\.[0-9]+)?(%?)\s*\(\s*([+-]?[0-9]+(?:\.[0-9]+)?)(%?)\s*-(?:[+-]?[0-9]+(?:\.[0-9]+)?)(?:%|\s)*\)",
+                                    m =>
+                                    {
+                                        string sign = m.Groups[1].Value;
+                                        string pct1 = m.Groups[2].Value;
+                                        string minVal = m.Groups[3].Value;
+                                        string pct2 = m.Groups[4].Value;
+                                        string s = (minVal.StartsWith("+") || minVal.StartsWith("-")) ? "" : sign;
+                                        string p = (!string.IsNullOrEmpty(pct1) || !string.IsNullOrEmpty(pct2)) ? "%" : "";
+                                        return s + minVal + p;
+                                    });
+                            }
 
                             string[] asTmp = Regex.Replace(optLine, @" \([\w\s]+\)\: ", ": ").Split(':');
 
@@ -593,11 +607,12 @@ namespace Poe2TradeSearch
 
                                         itemfilters.Add(itemfilter);
 
-                                        if (filter.Text == PS.AttackSpeedIncr.Text[z] && min > 0 && min < 999)
+                                        string cleanStatText = filter.Text.Replace("(특정)", "").Replace(" (Local)", "").Trim();
+                                        if ((filter.Text == PS.AttackSpeedIncr.Text[z] || cleanStatText == PS.AttackSpeedIncr.Text[z]) && min > 0 && min < 999)
                                         {
                                             attackSpeedIncr += min;
                                         }
-                                        else if (filter.Text == PS.PhysicalDamageIncr.Text[z] && min > 0 && min < 9999)
+                                        else if ((filter.Text == PS.PhysicalDamageIncr.Text[z] || cleanStatText == PS.PhysicalDamageIncr.Text[z]) && min > 0 && min < 9999)
                                         {
                                             PhysicalDamageIncr += min;
                                         }
@@ -830,7 +845,10 @@ namespace Poe2TradeSearch
                             {
                                 if ((string)((ComboBox)this.FindName("cbOpt" + i)).SelectedValue != RS.lFilterType["crafted"]
                                     && ((mConfigData.Options.AutoCheckUnique && rarity_id == "unique")
-                                    || (Array.Find(mParserData.Checked.Entries, x => x.Text[z] == ifilter.text && x.Id.IndexOf(cate_ids[0] + "/") > -1) != null)))
+                                    || (Array.Find(mParserData.Checked.Entries, x => {
+                                        string cleanIfilterText = ifilter.text.Replace("(특정)", "").Replace(" (Local)", "").Trim();
+                                        return (x.Text[z] == ifilter.text || x.Text[z] == cleanIfilterText) && x.Id.IndexOf(cate_ids[0] + "/") > -1;
+                                    }) != null)))
                                 {
                                     ((CheckBox)this.FindName("tbOpt" + i + "_2")).IsChecked = true;
                                     itemfilters[i].disabled = false;

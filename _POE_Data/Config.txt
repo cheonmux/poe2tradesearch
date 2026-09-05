@@ -1,6 +1,6 @@
-﻿{
+{
 	"options":{
-			"league":"Runes of Aldur",
+			"league":"Forbidden Rites",
 			"server_timeout":5,
 			"server_redirect":false,
 			"search_before_day":7,
@@ -21,5 +21,5 @@
 			{"keycode":116,"ctrl":false,"value":"{ENTER}/remaining{ENTER}","Detail":"남은 몬스터 수 (F5)"}
 		],
 
-	"version":[ "0.5.6", "0.5.6.0" ]
+	"version":[ "0.5.8", "0.5.8.0" ]
 }

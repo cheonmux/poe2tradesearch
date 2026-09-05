@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -286,6 +286,8 @@ namespace Poe2TradeSearch
 
     internal static class GamePad
     {
+        private const uint XINPUT_GAMEPAD_LEFT_THUMB = 0x0040;
+        private const uint XINPUT_GAMEPAD_RIGHT_THUMB = 0x0080;
         private const uint XINPUT_GAMEPAD_A = 0x1000;
         private const uint XINPUT_GAMEPAD_B = 0x2000;
         private const uint XINPUT_GAMEPAD_X = 0x4000;
@@ -314,22 +316,40 @@ namespace Poe2TradeSearch
         [DllImport("xinput1_4.dll", EntryPoint = "#100")]
         private static extern uint XInputGetState(uint dwUserIndex, out XINPUT_STATE pState);
 
-        internal static bool IsLTplusButtonPressed(string button = "A", uint controllerIndex = 0)
+        internal static bool IsLTplusButtonPressed(string button = "RT + A", uint controllerIndex = 0)
         {
             XINPUT_STATE state;
             if (XInputGetState(controllerIndex, out state) != 0)
                 return false;
 
-            bool ltPressed = state.Gamepad.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
+            // 단독 키 (RT 없이 스틱 클릭만으로 감지)
+            if (button == "L3 (단독)" || button == "L3" || button == "LS")
+            {
+                return (state.Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_THUMB) != 0;
+            }
+            if (button == "R3 (단독)" || button == "R3" || button == "RS")
+            {
+                return (state.Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_THUMB) != 0;
+            }
+
+            // RT 조합 키 (RT가 일정 이상 눌려 있어야 함)
+            bool rtPressed = state.Gamepad.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
+            if (!rtPressed) return false;
+
             uint mask;
-            switch (button)
+            string key = (button ?? "").Replace("RT + ", "").Trim();
+            switch (key)
             {
                 case "B": mask = XINPUT_GAMEPAD_B; break;
                 case "X": mask = XINPUT_GAMEPAD_X; break;
                 case "Y": mask = XINPUT_GAMEPAD_Y; break;
+                case "L3":
+                case "LS": mask = XINPUT_GAMEPAD_LEFT_THUMB; break;
+                case "R3":
+                case "RS": mask = XINPUT_GAMEPAD_RIGHT_THUMB; break;
                 default:  mask = XINPUT_GAMEPAD_A; break;
             }
-            return ltPressed && (state.Gamepad.wButtons & mask) != 0;
+            return (state.Gamepad.wButtons & mask) != 0;
         }
 
         internal static bool IsConnected(uint controllerIndex = 0)
@@ -370,7 +390,7 @@ namespace Poe2TradeSearch
         internal static bool IsSafeTradeId(string id)
         {
             if (string.IsNullOrEmpty(id)) return false;
-            if (id.Length > 100) return false;
+            if (id.Length > 1000) return false;
             foreach (char c in id)
             {
                 // 제어문자 거부
@@ -407,9 +427,56 @@ namespace Poe2TradeSearch
         private DateTime mNinjaLastFetch = DateTime.MinValue;
         private static readonly string[] NinjaTypes = { "Currency", "Runes", "Expedition", "Verisium", "Essences", "SoulCores", "Fragments", "Breach", "UncutGems", "Idols", "LineageSupportGems", "Delirium", "Abyss", "Ritual" };
 
+        // 공식 거래소 API(/api/trade2/data/leagues)를 호출하여 활성 POE2 리그 목록을 가져옴.
+        internal static List<LeagueEntry> FetchLeagues(int tradeServer = 0)
+        {
+            try
+            {
+                int serverIdx = (tradeServer == 1) ? 1 : 0;
+                string url = RS.LeaguesApi[serverIdx];
+                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(new Uri(url));
+                request.CookieContainer = new CookieContainer();
+                request.UserAgent = RS.UserAgent;
+                request.Timeout = 5000;
+                request.Method = WebRequestMethods.Http.Get;
+
+                using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
+                using (StreamReader streamReader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
+                {
+                    string json = streamReader.ReadToEnd();
+                    LeagueResult data = Json.Deserialize<LeagueResult>(json);
+                    if (data?.Result != null && data.Result.Length > 0)
+                    {
+                        var list = new List<LeagueEntry>(data.Result);
+                        RS.ActiveLeagues = list;
+                        return list;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("FetchLeagues 실패: " + ex.Message);
+            }
+            return RS.ActiveLeagues != null && RS.ActiveLeagues.Count > 0 ? RS.ActiveLeagues : GetFallbackLeagues();
+        }
+
+        // 네트워크 불가 시 사용할 기본 리그 목록 폴백
+        internal static List<LeagueEntry> GetFallbackLeagues()
+        {
+            return new List<LeagueEntry>
+            {
+                new LeagueEntry { Id = "Forbidden Rites", Text = "금단의 의식" },
+                new LeagueEntry { Id = "HC Forbidden Rites", Text = "HC Forbidden Rites" },
+                new LeagueEntry { Id = "Runes of Aldur", Text = "알두르의 룬" },
+                new LeagueEntry { Id = "HC Runes of Aldur", Text = "HC Runes of Aldur" },
+                new LeagueEntry { Id = "Standard", Text = "스탠다드" },
+                new LeagueEntry { Id = "Hardcore", Text = "하드코어" }
+            };
+        }
+
         private void FetchNinjaPrices()
         {
-            string league = mConfigData?.Options?.League ?? "Runes of Aldur";
+            string league = mConfigData?.Options?.League ?? RS.DefaultLeague;
             string encodedLeague = Uri.EscapeDataString(league);
             var newCache = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
             double exaltedRate = 1.0;

@@ -1,9 +1,30 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Runtime.Serialization;
 using System.Windows;
 
 namespace Poe2TradeSearch
 {
+    // 공식 거래소 /api/trade2/data/leagues 응답 모델
+    [DataContract]
+    public class LeagueResult
+    {
+        [DataMember(Name = "result")]
+        public LeagueEntry[] Result = null;
+    }
+
+    [DataContract]
+    public class LeagueEntry
+    {
+        [DataMember(Name = "id")]
+        public string Id = null;
+
+        [DataMember(Name = "realm")]
+        public string Realm = null;
+
+        [DataMember(Name = "text")]
+        public string Text = null;
+    }
+
     public partial class WinMain : Window
     {
         [DataContract]
@@ -84,7 +105,7 @@ namespace Poe2TradeSearch
                 {
                     Options = new ConfigOption
                     {
-                        League = "Runes of Aldur",
+                        League = RS.DefaultLeague,
                         ServerTimeout = 5,
                         ServerRedirect = false,
                         SearchBeforeDay = 7,
@@ -97,6 +118,7 @@ namespace Poe2TradeSearch
                         AutoSelectPseudo = true,
                         AutoSelectCorrupt = "no",
                         AutoSelectByType = "",
+                        SearchMinTier = false,
                         UiScale = 1.0,
                         BackgroundColor = "#F0F0F0",
                         TextColor = "#000000",
@@ -114,7 +136,7 @@ namespace Poe2TradeSearch
                         new ConfigShortcut { Keycode = 113, Ctrl = false, Value = "{ENTER}/hideout{ENTER}" },
                         new ConfigShortcut { Keycode = 116, Ctrl = false, Value = "{ENTER}/remaining{ENTER}" }
                     },
-                    Version = new string[] { "0.5.1", "0.5.1.0" }
+                    Version = new string[] { "0.5.8", "0.5.8.0" }
                 };
             }
         }
@@ -205,7 +227,7 @@ namespace Poe2TradeSearch
             internal bool GamePadEnabled = false;
 
             [DataMember(Name = "gamepad_button")]
-            internal string GamePadButton = "A";
+            internal string GamePadButton = "RT + A";
 
             [DataMember(Name = "background_color")]
             internal string BackgroundColor = "#F0F0F0";

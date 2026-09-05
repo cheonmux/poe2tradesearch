@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -16,6 +16,10 @@ namespace Poe2TradeSearch
         internal static string[] FetchApi = { "https://poe.kakaogames.com/api/trade2/fetch/", "https://www.pathofexile.com/api/trade2/fetch/" };
         internal static string[] ExchangeUrl = { "https://poe.kakaogames.com/trade2/exchange/poe2/", "https://www.pathofexile.com/trade2/exchange/poe2/" };
         internal static string[] ExchangeApi = { "https://poe.kakaogames.com/api/trade2/exchange/poe2/", "https://www.pathofexile.com/api/trade2/exchange/poe2/" };
+        internal static string[] LeaguesApi = { "https://poe.kakaogames.com/api/trade2/data/leagues", "https://www.pathofexile.com/api/trade2/data/leagues" };
+
+        internal static string DefaultLeague = "Forbidden Rites";
+        internal static List<LeagueEntry> ActiveLeagues = new List<LeagueEntry>();
 
         internal static string UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
 
@@ -161,7 +165,7 @@ namespace Poe2TradeSearch
                 if (mConfigData.Options == null) mConfigData.Options = ConfigData.CreateDefault().Options;
                 if (mConfigData.Shortcuts == null) mConfigData.Shortcuts = ConfigData.CreateDefault().Shortcuts;
                 if (mConfigData.Options.CustomCommands == null) mConfigData.Options.CustomCommands = ConfigData.CreateDefault().Options.CustomCommands;
-                if (string.IsNullOrEmpty(mConfigData.Options.League)) mConfigData.Options.League = "Runes of Aldur";
+                if (string.IsNullOrEmpty(mConfigData.Options.League)) mConfigData.Options.League = RS.DefaultLeague;
 
                 if (mConfigData.Options.SearchPriceCount > 80)
                     mConfigData.Options.SearchPriceCount = 80;

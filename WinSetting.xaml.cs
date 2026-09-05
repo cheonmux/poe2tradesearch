@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Input;
 
@@ -83,17 +85,8 @@ namespace Poe2TradeSearch
             tbHideDelay.Text = HideDelay.ToString();
             ckUseCtrlWheel.IsChecked = UseCtrlWheel;
 
-            foreach (System.Windows.Controls.ComboBoxItem item in cbLeague.Items)
-            {
-                if (item.Content.ToString() == League)
-                {
-                    cbLeague.SelectedItem = item;
-                    break;
-                }
-            }
-            if (cbLeague.SelectedIndex < 0) cbLeague.SelectedIndex = 0;
-
             cbTradeServer.SelectedIndex = TradeServer;
+            PopulateLeagueCombo(TradeServer, League);
 
             // 글자 크기(UI 배율): Tag(문자열 실수)를 현재 값과 매칭해 선택
             foreach (System.Windows.Controls.ComboBoxItem item in cbUiScale.Items)
@@ -116,7 +109,9 @@ namespace Poe2TradeSearch
 
             foreach (System.Windows.Controls.ComboBoxItem item in cbGamePadButton.Items)
             {
-                if (item.Content.ToString() == GamePadButton)
+                string content = item.Content.ToString();
+                if (content == GamePadButton || content == "RT + " + GamePadButton ||
+                    (GamePadButton != null && GamePadButton.Length >= 2 && content.StartsWith(GamePadButton)))
                 {
                     cbGamePadButton.SelectedItem = item;
                     break;
@@ -353,7 +348,8 @@ namespace Poe2TradeSearch
             int hd;
             HideDelay = int.TryParse(tbHideDelay.Text, out hd) ? hd : 5;
 
-            League = (cbLeague.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content.ToString() ?? "Runes of Aldur";
+            var leagueItem = cbLeague.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            League = (leagueItem?.Tag?.ToString()) ?? (leagueItem?.Content?.ToString()) ?? RS.DefaultLeague;
             TradeServer = cbTradeServer.SelectedIndex == 1 ? 1 : 0;
             UseCtrlWheel = ckUseCtrlWheel.IsChecked == true;
 
@@ -372,7 +368,7 @@ namespace Poe2TradeSearch
             }
 
             GamePadEnabled = ckGamePadEnabled.IsChecked == true;
-            GamePadButton = (cbGamePadButton.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content.ToString() ?? "A";
+            GamePadButton = (cbGamePadButton.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content.ToString() ?? "RT + A";
 
             HideoutKeycode = (int?)((cbHideoutKey.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag) ?? 0;
             RemainingKeycode = (int?)((cbRemainingKey.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag) ?? 0;
@@ -393,6 +389,72 @@ namespace Poe2TradeSearch
         private void btnCancel_Click(object sender, RoutedEventArgs e)
         {
             DialogResult = false;
+        }
+
+        private void PopulateLeagueCombo(int tradeServer, string targetLeague)
+        {
+            cbLeague.Items.Clear();
+
+            // 캐시된 목록 또는 기본 폴백으로 먼저 빠르게 채움
+            List<LeagueEntry> list = RS.ActiveLeagues != null && RS.ActiveLeagues.Count > 0
+                ? RS.ActiveLeagues
+                : WinMain.GetFallbackLeagues();
+
+            FillLeagueItems(list, targetLeague);
+
+            // 비동기로 최신 거래소 리그 목록 갱신
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+            {
+                var freshList = WinMain.FetchLeagues(tradeServer);
+                if (freshList != null && freshList.Count > 0)
+                {
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        var curSelected = (cbLeague.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag?.ToString() ?? targetLeague;
+                        cbLeague.Items.Clear();
+                        FillLeagueItems(freshList, curSelected);
+                    }));
+                }
+            });
+        }
+
+        private void FillLeagueItems(List<LeagueEntry> list, string selectedLeague)
+        {
+            System.Windows.Controls.ComboBoxItem matchItem = null;
+            foreach (var entry in list)
+            {
+                var item = new System.Windows.Controls.ComboBoxItem();
+                item.Tag = entry.Id;
+                item.Content = (!string.IsNullOrEmpty(entry.Text) && entry.Text != entry.Id)
+                    ? $"{entry.Text} ({entry.Id})"
+                    : entry.Id;
+
+                cbLeague.Items.Add(item);
+                if (entry.Id != null && entry.Id.Equals(selectedLeague, StringComparison.OrdinalIgnoreCase))
+                {
+                    matchItem = item;
+                }
+            }
+
+            // 기존 설정된 리그가 목록에 없으면, 수동 추가하여 선택 유지
+            if (matchItem == null && !string.IsNullOrEmpty(selectedLeague))
+            {
+                matchItem = new System.Windows.Controls.ComboBoxItem { Tag = selectedLeague, Content = selectedLeague };
+                cbLeague.Items.Add(matchItem);
+            }
+
+            if (matchItem != null)
+                cbLeague.SelectedItem = matchItem;
+            else if (cbLeague.Items.Count > 0)
+                cbLeague.SelectedIndex = 0;
+        }
+
+        private void cbTradeServer_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded) return;
+            int newServer = cbTradeServer.SelectedIndex == 1 ? 1 : 0;
+            string curLeague = (cbLeague.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag?.ToString() ?? League;
+            PopulateLeagueCombo(newServer, curLeague);
         }
     }
 }

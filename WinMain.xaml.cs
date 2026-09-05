@@ -203,6 +203,12 @@ namespace Poe2TradeSearch
                 mGamePadThread.IsBackground = true;
                 mGamePadThread.Start();
             }
+
+            // 활성 거래소 리그 목록 백그라운드 프리페치
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                FetchLeagues(mConfigData?.Options?.TradeServer ?? 0);
+            });
         }
 
         private void Window_Activated(object sender, EventArgs e)
