@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -133,7 +135,7 @@ namespace Poe2TradeSearch
             int exaltedIdx = cbOrbs.Items.IndexOf("엑잘티드 오브");
             cbOrbs.SelectedIndex = exaltedIdx >= 0 ? exaltedIdx : 0;
 
-            this.Title += " - " + RS.ServerType;
+            UpdateTitle();
             this.Visibility = Visibility.Hidden;
 
             // poe.ninja 시세 백그라운드 프리로드
@@ -204,10 +206,15 @@ namespace Poe2TradeSearch
                 mGamePadThread.Start();
             }
 
-            // 활성 거래소 리그 목록 백그라운드 프리페치
+            // 활성 거래소 리그 목록 백그라운드 프리페치 및 만료 리그 자동 전환
             ThreadPool.QueueUserWorkItem(_ =>
             {
-                FetchLeagues(mConfigData?.Options?.TradeServer ?? 0);
+                bool success;
+                var list = FetchLeagues(mConfigData?.Options?.TradeServer ?? 0, out success);
+                if (success && list != null && list.Count > 0)
+                {
+                    EnsureValidLeague(list);
+                }
             });
         }
 
@@ -289,6 +296,18 @@ namespace Poe2TradeSearch
                 }
                 else
                 {
+                    double blockedSec;
+                    if (RateLimit.IsBlocked(out blockedSec))
+                    {
+                        int sec = (int)Math.Ceiling(blockedSec);
+                        ForegroundMessage(
+                            string.Format("너무 잦은 검색으로 인해 거래소 요청이 일시 제한되었습니다.\n{0}초 후에 다시 시도해주세요. (Rate Limit)", sec),
+                            "거래소 요청 제한",
+                            MessageBoxButton.OK, MessageBoxImage.Warning
+                        );
+                        return;
+                    }
+
                     string request_result = null;
 
                     // 마우스 훜시 프로그램에 딜레이가 생겨 쓰레드 처리
@@ -313,12 +332,24 @@ namespace Poe2TradeSearch
 
                     if ((request_result ?? "") == "")
                     {
-                        ForegroundMessage(
-                            "현재 거래소 접속이 원활하지 않을 수 있습니다." + '\n'
-                            + "한/영 서버의 거래소 접속을 확인 하신후 다시 시도하세요.",
-                            "검색 실패",
-                            MessageBoxButton.OK, MessageBoxImage.Information
-                        );
+                        if (RateLimit.IsBlocked(out blockedSec))
+                        {
+                            int sec = (int)Math.Ceiling(blockedSec);
+                            ForegroundMessage(
+                                string.Format("너무 잦은 검색으로 인해 거래소 요청이 일시 제한되었습니다.\n{0}초 후에 다시 시도해주세요. (Rate Limit)", sec),
+                                "거래소 요청 제한",
+                                MessageBoxButton.OK, MessageBoxImage.Warning
+                            );
+                        }
+                        else
+                        {
+                            ForegroundMessage(
+                                "현재 거래소 접속이 원활하지 않을 수 있습니다." + '\n'
+                                + "한/영 서버의 거래소 접속을 확인 하신후 다시 시도하세요.",
+                                "검색 실패",
+                                MessageBoxButton.OK, MessageBoxImage.Information
+                            );
+                        }
                         return;
                     }
                 }
@@ -336,7 +367,25 @@ namespace Poe2TradeSearch
 
         private void tbVersion_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            CheckUpdate(true);
+            if (!string.IsNullOrEmpty(mLatestUpdateUrl))
+            {
+                MessageBoxResult r = MessageBox.Show(
+                    this,
+                    "새로운 최신 버전이 있습니다!\n\n최신 리그 데이터 및 버그 수정을 위해 업데이트를 권장합니다.\n지금 다운로드 페이지(GitHub)를 여시겠습니까?",
+                    "업데이트 다운로드",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Information);
+
+                if (r == MessageBoxResult.Yes)
+                {
+                    try { System.Diagnostics.Process.Start(mLatestUpdateUrl); }
+                    catch (Exception ex) { MessageBox.Show(this, ex.Message, "오류"); }
+                }
+            }
+            else
+            {
+                CheckUpdate(true);
+            }
         }
 
         // 현재 창 위치를 Config(Position="Left,Top")에 저장.
@@ -606,6 +655,7 @@ namespace Poe2TradeSearch
                     mConfigData.Options.League = dlg.League;
                     RS.ServerType = dlg.League.Replace(" ", "%20");
                 }
+                UpdateTitle();
 
                 // 거래소 서버 전환 (0=한국, 1=글로벌)
                 mConfigData.Options.TradeServer = dlg.TradeServer;
@@ -893,6 +943,104 @@ namespace Poe2TradeSearch
                 catch { }
 
                 Thread.Sleep(100);
+            }
+        }
+
+        private void UpdateTitle()
+        {
+            string leagueName = mConfigData?.Options?.League;
+            if (string.IsNullOrEmpty(leagueName))
+            {
+                leagueName = RS.DefaultLeague;
+            }
+            this.Title = "POE2 거래소 검색 - " + leagueName;
+        }
+
+        /// <summary>
+        /// 현재 설정된 리그가 공식 활성 리그 목록에 없으면(시즌 종료/만료 등) 최신 시즌으로 자동 전환
+        /// </summary>
+        private void EnsureValidLeague(List<LeagueEntry> activeLeagues)
+        {
+            if (activeLeagues == null || activeLeagues.Count == 0) return;
+
+            string currentLeague = mConfigData?.Options?.League;
+            if (string.IsNullOrEmpty(currentLeague))
+            {
+                currentLeague = RS.DefaultLeague;
+            }
+
+            // 현재 리그가 공식 활성 목록에 존재하는지 확인 (대소문자 무시)
+            bool exists = false;
+            foreach (var entry in activeLeagues)
+            {
+                if (!string.IsNullOrEmpty(entry.Id) && entry.Id.Equals(currentLeague, StringComparison.OrdinalIgnoreCase))
+                {
+                    exists = true;
+                    // 공식 Id 대소문자로 정규화
+                    if (entry.Id != currentLeague && mConfigData?.Options != null)
+                    {
+                        mConfigData.Options.League = entry.Id;
+                        RS.ServerType = entry.Id.Replace(" ", "%20");
+                    }
+                    break;
+                }
+            }
+
+            if (exists) return; // 기존 리그가 여전히 유효하므로 유지
+
+            // 유효하지 않은 경우: 시즌 만료 -> 최신 리그 자동 선정
+            bool isHardcore = currentLeague.IndexOf("HC", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             currentLeague.IndexOf("Hardcore", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            LeagueEntry target = null;
+            if (isHardcore)
+            {
+                // 최신 하드코어 리그 탐색 (Standard/Hardcore 제외한 HC 리그 우선)
+                foreach (var entry in activeLeagues)
+                {
+                    if (!string.IsNullOrEmpty(entry.Id) &&
+                        !entry.Id.Equals("Hardcore", StringComparison.OrdinalIgnoreCase) &&
+                        !entry.Id.Equals("Standard", StringComparison.OrdinalIgnoreCase) &&
+                        (entry.Id.StartsWith("HC ", StringComparison.OrdinalIgnoreCase) ||
+                         entry.Id.IndexOf("HC", StringComparison.OrdinalIgnoreCase) >= 0))
+                    {
+                        target = entry;
+                        break;
+                    }
+                }
+                // 없으면 영구 Hardcore
+                if (target == null)
+                {
+                    target = activeLeagues.Find(l => "Hardcore".Equals(l.Id, StringComparison.OrdinalIgnoreCase));
+                }
+            }
+
+            // 일반 리그이거나 하드코어 대상을 못 찾았으면 최신 챌린지 리그(목록 첫 번째 항목)
+            if (target == null && activeLeagues.Count > 0)
+            {
+                target = activeLeagues[0];
+            }
+
+            if (target != null && !string.IsNullOrEmpty(target.Id))
+            {
+                string oldLeague = mConfigData?.Options?.League ?? "";
+                string newLeague = target.Id;
+
+                System.Diagnostics.Debug.WriteLine($"[League Auto-Migrate] 만료된 리그 '{oldLeague}' -> 최신 시즌 '{newLeague}'(으)로 자동 전환됨");
+
+                if (mConfigData?.Options != null)
+                {
+                    mConfigData.Options.League = newLeague;
+                }
+                RS.ServerType = newLeague.Replace(" ", "%20");
+                SaveConfig();
+
+                // UI 스레드에서 창 타이틀 갱신
+                Dispatcher.BeginInvoke(new Action(UpdateTitle));
+
+                // ninja 시세 캐시 무효화 및 새 리그로 재조회
+                mNinjaLastFetch = DateTime.MinValue;
+                System.Threading.Tasks.Task.Run(() => FetchNinjaPrices());
             }
         }
     }

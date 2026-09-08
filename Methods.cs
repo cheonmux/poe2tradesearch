@@ -238,8 +238,25 @@ namespace Poe2TradeSearch
                             if (line.Trim() == "" || line.Trim().StartsWith("{")) continue;
                             if (line.IndexOf("(rune)") > -1) continue;
                             string[] preTmp = Regex.Replace(line, @" \([\w\s]+\)\: ", ": ").Split(':');
-                            if (lItemOption.ContainsKey(preTmp[0]) && lItemOption[preTmp[0]] == "")
-                                lItemOption[preTmp[0]] = preTmp.Length > 1 ? preTmp[1].Trim() : "_TRUE_";
+                            if (preTmp.Length > 1)
+                            {
+                                string pKey = preTmp[0].Trim();
+                                string elemDmgKey = PS.ElementalDamage.Text[z];
+                                if (pKey == "화염 피해" || pKey == "냉기 피해" || pKey == "번개 피해" ||
+                                    pKey == "Fire Damage" || pKey == "Cold Damage" || pKey == "Lightning Damage" ||
+                                    pKey == elemDmgKey)
+                                {
+                                    string val = preTmp[1].Trim();
+                                    if (string.IsNullOrEmpty(lItemOption[elemDmgKey]))
+                                        lItemOption[elemDmgKey] = val;
+                                    else if (!lItemOption[elemDmgKey].Contains(val))
+                                        lItemOption[elemDmgKey] += ", " + val;
+                                }
+                                else if (lItemOption.ContainsKey(pKey) && lItemOption[pKey] == "")
+                                    lItemOption[pKey] = preTmp[1].Trim();
+                            }
+                            else if (lItemOption.ContainsKey(preTmp[0]) && lItemOption[preTmp[0]] == "")
+                                lItemOption[preTmp[0]] = "_TRUE_";
                         }
 
                         for (int j = 0; j < asOpt.Length; j++)
@@ -317,11 +334,22 @@ namespace Poe2TradeSearch
                             }
 
                             string[] asTmp = Regex.Replace(optLine, @" \([\w\s]+\)\: ", ": ").Split(':');
-
-                            if (lItemOption.ContainsKey(asTmp[0]))
+                            string asKey = asTmp[0].Trim();
+                            string elemDmgKeyOpt = PS.ElementalDamage.Text[z];
+                            if (asTmp.Length > 1 && (asKey == "화염 피해" || asKey == "냉기 피해" || asKey == "번개 피해" ||
+                                asKey == "Fire Damage" || asKey == "Cold Damage" || asKey == "Lightning Damage" ||
+                                asKey == elemDmgKeyOpt))
                             {
-                                if (lItemOption[asTmp[0]] == "")
-                                    lItemOption[asTmp[0]] = asTmp.Length > 1 ? asTmp[1].Trim() : "_TRUE_";
+                                string val = asTmp[1].Trim();
+                                if (string.IsNullOrEmpty(lItemOption[elemDmgKeyOpt]))
+                                    lItemOption[elemDmgKeyOpt] = val;
+                                else if (!lItemOption[elemDmgKeyOpt].Contains(val))
+                                    lItemOption[elemDmgKeyOpt] += ", " + val;
+                            }
+                            else if (lItemOption.ContainsKey(asKey))
+                            {
+                                if (lItemOption[asKey] == "")
+                                    lItemOption[asKey] = asTmp.Length > 1 ? asTmp[1].Trim() : "_TRUE_";
                             }
                             else
                             {
@@ -347,13 +375,12 @@ namespace Poe2TradeSearch
                                         optMatch = Regex.Replace(optMatch, @"감폭$", "증폭");
                                     }
 
-                                    string input = Regex.Replace(optMatch, @" \([a-zA-Z]+\)", "");
-                                    input = Regex.Replace(input, @"\([+-]?[0-9]+\.?[0-9]*-[+-]?[0-9]+\.?[0-9]*\)", "");
+                                    string valLine = Regex.Replace(optMatch, @" \([a-zA-Z]+\)", "");
+                                    valLine = Regex.Replace(valLine, @"\([+-]?[0-9]+\.?[0-9]*-[+-]?[0-9]+\.?[0-9]*\)", "");
                                     // "금(자수정-토파즈)의 유산", "영원한 젊음()" 같은 텍스트 선택지/빈 괄호 제거.
-                                    input = Regex.Replace(input, @"\([^()0-9]*\)", "");
-                                    input = Regex.Escape(Regex.Replace(input, @"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+", "#"));
+                                    valLine = Regex.Replace(valLine, @"\([^()0-9]*\)", "");
+                                    string input = Regex.Escape(Regex.Replace(valLine, @"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+", "#"));
                                     input = Regex.Replace(input, @"\\#", "[+-]?([0-9]+\\.[0-9]+|[0-9]+|\\#)");
-                                    //input = input + (is_captured_beast ? "\\(" + RS.Captured[z] + "\\)" : "");
 
                                     bool local_exists = false;
                                     DataEntrie filter = null;
@@ -361,8 +388,6 @@ namespace Poe2TradeSearch
                                     Regex rgx = new Regex("^" + input + @"(\([^()]+\))?$", RegexOptions.IgnoreCase);
 
                                     // 색인으로 후보 DataResult만 추림: input을 색인 키로 변환해 조회.
-                                    // (기존엔 mFilterData[z].Result 전체를 mod마다 선형 스캔 → 병목)
-                                    // 조회 실패 대비: 후보가 없으면 결과 없음(기존에도 매칭 0이던 케이스).
                                     string lookupKey = FilterIndexKey(optMatch);
                                     var candResults = new List<DataResult>();
                                     if (mFilterIndex[z] != null && mFilterIndex[z].TryGetValue(lookupKey, out var candList))
@@ -376,68 +401,13 @@ namespace Poe2TradeSearch
                                         DataEntrie[] entries = Array.FindAll(data_result.Entries, x =>
                                             rgx.IsMatch(x.Text) || rgx.IsMatch(Regex.Replace(x.Text, @"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+", "#")));
 
-                                        // 화살통(Quiver)은 카테고리상 armour지만 (특정) 로컬 stat이 없음 → accessory처럼 글로벌만 사용.
-                                        // item_type은 고유/희귀/일반에 따라 베이스명·접두접미가 달라질 수 있어 불안정 →
-                                        // 항상 고정된 "아이템 종류"(item_category) 기준으로 판정한다.
                                         bool isQuiver = item_category == "화살통" || item_category == "Quiver"
                                                         || item_type.EndsWith("화살통") || item_type.EndsWith("Quiver");
-                                        // 2개 이상 같은 옵션이 있을때 장비 옵션 (특정) 만 추출
-                                        if (entries.Length > 1)
+                                        // POE2 규칙 기반 특정(로컬) vs 글로벌 stat 선별
+                                        entries = ResolveStatEntriesForCategory(entries, data_result.Entries, cate_ids[0], isQuiver);
+                                        if (Array.Exists(entries, e => IsLocalStatEntry(e)))
                                         {
-                                            // POE2: 로컬(특정) stat 판별 — 무기/방어구는 (특정), 장신구(accessory)는 글로벌.
-                                            // lParticular value: 1=무기 전용, 2=방어구 전용. 카테고리와 일치할 때만 (특정) 적용.
-                                            // (예: 투구=방어구는 value 2만 허용. 무기 전용(value 1)이 방어구에 잘못 삽입되던 버그 수정.)
-                                            byte wantParticular = cate_ids[0] == "weapon" ? (byte)1 : (cate_ids[0] == "armour" && !isQuiver) ? (byte)2 : (byte)0;
-                                            if (wantParticular == 0)
-                                            {
-                                                // 화살통/장신구 등 (특정)을 쓰면 안 되는 카테고리:
-                                                // lParticular에 든 (특정) 버전을 모두 제거하고 글로벌만 남긴다.
-                                                DataEntrie[] globals = Array.FindAll(entries, x => {
-                                                    string[] idParts = x.Id.Split('.');
-                                                    return !(idParts.Length == 2 && RS.lParticular.ContainsKey(idParts[1]));
-                                                });
-                                                if (globals.Length > 0) entries = globals;
-                                            }
-                                            else
-                                            {
-                                                DataEntrie[] entries_tmp = Array.FindAll(entries, x => {
-                                                    string[] idParts = x.Id.Split('.');
-                                                    if (idParts.Length != 2 || !RS.lParticular.TryGetValue(idParts[1], out byte pv)) return false;
-                                                    return pv == wantParticular;
-                                                });
-                                                if (entries_tmp.Length > 0)
-                                                {
-                                                    local_exists = true;
-                                                    entries = entries_tmp;
-                                                }
-                                            }
-                                        }
-                                        else if (entries.Length == 1)
-                                        {
-                                            // 1개만 매칭됐을 때: 글로벌 버전이고, 무기/방어구면 같은 그룹의 (특정) 버전으로 교체.
-                                            // (장신구 accessory는 글로벌 그대로 사용)
-                                            string[] matchedIdParts = entries[0].Id.Split('.');
-                                            byte wantParticular = cate_ids[0] == "weapon" ? (byte)1 : (cate_ids[0] == "armour" && !isQuiver) ? (byte)2 : (byte)0;
-                                            // accessory인데 (특정) 버전만 매칭됐으면 무효화 — 글로벌 stat 없는 경우 잘못 선택 방지.
-                                            if (wantParticular == 0 && matchedIdParts.Length == 2 && RS.lParticular.ContainsKey(matchedIdParts[1]))
-                                            {
-                                                entries = new DataEntrie[0];
-                                            }
-                                            else if (matchedIdParts.Length == 2 && !RS.lParticular.ContainsKey(matchedIdParts[1]) && wantParticular != 0)
-                                            {
-                                                string localText = entries[0].Text + "(특정)";
-                                                DataEntrie[] entries_tmp = Array.FindAll(data_result.Entries, x => {
-                                                    string[] idParts = x.Id.Split('.');
-                                                    // 카테고리에 맞는 특정 stat(value 일치)만 교체 대상으로.
-                                                    if (x.Text != localText || idParts.Length != 2 || !RS.lParticular.TryGetValue(idParts[1], out byte pv)) return false;
-                                                    return pv == wantParticular;
-                                                });
-                                                if (entries_tmp.Length > 0)
-                                                {
-                                                    local_exists = true;
-                                                    entries = entries_tmp;
-                                                }
-                                            }
+                                            local_exists = true;
                                         }
 
                                         if (entries.Length > 0)
@@ -447,7 +417,7 @@ namespace Poe2TradeSearch
                                                 return (entrie2.Part ?? "").CompareTo(entrie1.Part ?? "");
                                             });
 
-                                            MatchCollection matches1 = Regex.Matches(optLine, @"[-]?[0-9]+\.[0-9]+|[-]?[0-9]+");
+                                            MatchCollection matches1 = Regex.Matches(valLine, @"[-]?[0-9]+\.[0-9]+|[-]?[0-9]+");
                                             foreach (DataEntrie entrie in entries)
                                             {
                                                 int idxMin = 0, idxMax = 0;
@@ -473,15 +443,11 @@ namespace Poe2TradeSearch
                                                     }
                                                     else if (t >= matches1.Count || matches1[t].Value != matches2[t].Value)
                                                     {
-                                                        // 필터에 고정 숫자가 있고 클립보드 값과 다른 경우:
-                                                        // rgx 매칭은 이미 통과했으므로(고정숫자도 #로 치환 후 매칭) 값 불일치는 무시.
-                                                        // 단, 클립보드 숫자가 아예 없으면(t >= matches1.Count) 실패 처리.
                                                         if (t >= matches1.Count)
                                                         {
                                                             isBreak = false;
                                                             break;
                                                         }
-                                                        // 고정 숫자 불일치 → 통과 (min/max 추출 안 함)
                                                     }
                                                 }
 
@@ -495,7 +461,7 @@ namespace Poe2TradeSearch
                                                         resistance = id_split.Length == 2 && RS.lResistance.ContainsKey(id_split[1]);
                                                         filter = entrie;
 
-                                                        MatchCollection matches = Regex.Matches(optLine, @"[-]?[0-9]+\.[0-9]+|[-]?[0-9]+");
+                                                        MatchCollection matches = matches1;
                                                         min = isMin && matches.Count > idxMin ? StrToDouble(((Match)matches[idxMin]).Value, 99999) : 99999;
                                                         max = isMax && idxMin < idxMax && matches.Count > idxMax ? StrToDouble(((Match)matches[idxMax]).Value, 99999) : 99999;
 
@@ -506,7 +472,6 @@ namespace Poe2TradeSearch
                                                             if (max != 99999) max = -max;
                                                         }
                                                     }
-
                                                     break;
                                                 }
                                             }
@@ -1401,7 +1366,15 @@ namespace Poe2TradeSearch
                     }
                     else if (request_result == null)
                     {
-                        msg = "거래소 접속이 원활하지 않습니다";
+                        double remain;
+                        if (RateLimit.IsBlocked(out remain))
+                        {
+                            msg = string.Format("너무 잦은 검색으로 일시 제한 — {0}초 후 가능", (int)Math.Ceiling(remain));
+                        }
+                        else
+                        {
+                            msg = "거래소 접속이 원활하지 않습니다";
+                        }
                     }
                     else if (request_result != null)
                     {
@@ -1523,8 +1496,18 @@ namespace Poe2TradeSearch
                                 cbPriceListTotal.Text = total + "/" + resultCount + " 검색";
                             });
 
-                            if (resultData.Total == 0 || currencys.Count == 0)
-                                msg = mLockUpdatePrice ? "해당 물품의 거래가 없습니다" : "검색 실패: 클릭하여 다시 시도해주세요";
+                            if (resultData.Total == 0)
+                            {
+                                msg = "해당 물품의 거래가 없습니다";
+                            }
+                            else if (currencys.Count == 0)
+                            {
+                                double remain;
+                                if (RateLimit.IsBlocked(out remain))
+                                    msg = string.Format("너무 잦은 검색으로 일시 제한 — {0}초 후 가능", (int)Math.Ceiling(remain));
+                                else
+                                    msg = "시세 조회 실패: 클릭하여 다시 시도해주세요";
+                            }
                         }
                     }
                 }
@@ -1607,7 +1590,8 @@ namespace Poe2TradeSearch
                         if (!token.IsCancellationRequested && mConfigData.Options.AutoSearchDelay > 0 && exchange == null)
                         {
                             // 거래소가 차단 중이면 다음 자동검색을 차단 해제 후로 미룬다(무의미한 대기-검색 반복 방지).
-                            int blockSec = (int)Math.Ceiling(RateLimit.BlockedSeconds("trade-search-request-limit"));
+                            double remain;
+                            int blockSec = RateLimit.IsBlocked(out remain) ? (int)Math.Ceiling(remain) : 0;
                             int delay = Math.Max(mConfigData.Options.AutoSearchDelay, blockSec);
                             mAutoSearchTimer.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
                             {
@@ -1639,17 +1623,19 @@ namespace Poe2TradeSearch
         // 대기 중에는 tkPriceInfo에 남은 초를 표시하고, 취소되면 즉시 중단한다.
         private void WaitForRateLimit(string policy, System.Threading.CancellationToken ct)
         {
+            bool waited = false;
             while (true)
             {
                 ct.ThrowIfCancellationRequested();
                 double wait = RateLimit.SecondsToWait(policy);
                 if (wait <= 0) break;
 
+                waited = true;
                 // 너무 긴 대기는 1초 단위로 쪼개 카운트다운 표시 + 취소 반응.
                 int shown = (int)Math.Ceiling(wait);
                 string label = RateLimit.BlockedSeconds(policy) > 0
-                    ? "거래소 요청 제한 — " + shown + "초 후 재개"
-                    : "요청 속도 조절 — " + shown + "초 대기";
+                    ? "너무 잦은 검색으로 일시 제한 — " + shown + "초 후 재개"
+                    : "요청 속도 조절 중 — " + shown + "초 대기";
                 tkPriceInfo.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
                 {
                     // 속도 조절/제한 대기 중에는 자동 숨김 타이머를 멈춰 창이 닫히지 않게 한다.
@@ -1659,6 +1645,14 @@ namespace Poe2TradeSearch
                 });
 
                 System.Threading.Thread.Sleep(wait > 1 ? 1000 : (int)(wait * 1000) + 50);
+            }
+
+            if (waited)
+            {
+                tkPriceInfo.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                {
+                    tkPriceInfo.Text = "시세 확인중...";
+                });
             }
         }
 
@@ -2132,6 +2126,163 @@ private ParserDictionary GetExchangeItem(string id)
             }
 
             return IntPtr.Zero;
+        }
+
+        /// <summary>
+        /// stat 항목이 로컬(특정) 속성인지 여부 판별 (텍스트 접미사 또는 RS.lParticular 등록 여부)
+        /// </summary>
+        private static bool IsLocalStatEntry(DataEntrie entry)
+        {
+            if (entry == null) return false;
+            string text = entry.Text ?? "";
+            if (text.EndsWith("(특정)") || text.EndsWith("(Local)")) return true;
+            string[] parts = (entry.Id ?? "").Split('.');
+            return parts.Length == 2 && RS.lParticular.ContainsKey(parts[1]);
+        }
+
+        /// <summary>
+        /// 로컬 stat의 성격 분류: 1 = 무기 로컬(공격 능력), 2 = 방어구 로컬(방어 능력), 0 = 글로벌/기타
+        /// </summary>
+        private static byte GetLocalStatKind(DataEntrie entry)
+        {
+            if (entry == null || !IsLocalStatEntry(entry)) return 0;
+            string[] parts = (entry.Id ?? "").Split('.');
+            if (parts.Length == 2 && RS.lParticular.TryGetValue(parts[1], out byte pv))
+            {
+                return pv;
+            }
+
+            string text = entry.Text ?? "";
+            // 방어구 로컬 키워드 (방어도, 회피, 에너지 보호막, 막기 확률 등)
+            if (text.IndexOf("방어도", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("회피", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("에너지 보호막", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("막기 확률", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("Armour", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("Evasion", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("Energy Shield", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("Block", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return 2;
+            }
+
+            // 무기 로컬 키워드 (공속, 정확도, 물리/속성 피해, 치명타 등)
+            if (text.IndexOf("공격 속도", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("정확도", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("물리 피해", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("치명타", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("마무리 타격", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("Attack Speed", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("Accuracy", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("Critical Strike", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf("Physical Damage", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return 1;
+            }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// POE2 게임 메커니즘에 따라 아이템 부위(무기/방어구/장신구)에 적합한 최종 stat 후보군을 선별
+        /// </summary>
+        private static DataEntrie[] ResolveStatEntriesForCategory(DataEntrie[] candidates, DataEntrie[] allGroupEntries, string category, bool isQuiver)
+        {
+            if (candidates == null || candidates.Length == 0) return new DataEntrie[0];
+
+            bool isAccessory = category == "accessory" || isQuiver;
+            bool isWeapon = category == "weapon";
+            bool isArmour = category == "armour" && !isQuiver;
+
+            // 1. 장신구(반지/목걸이/허리띠) 및 화살통: 100% 글로벌 stat만 허용
+            if (isAccessory)
+            {
+                var globals = Array.FindAll(candidates, e => !IsLocalStatEntry(e));
+                if (globals.Length > 0) return globals;
+
+                // 특정 버전만 단독 매칭된 경우, 그룹 전체에서 동명의 글로벌 stat으로 대체
+                if (allGroupEntries != null && candidates.Length > 0)
+                {
+                    string globalText = Regex.Replace(candidates[0].Text ?? "", @"\((특정|Local)\)$", "").Trim();
+                    var foundGlobals = Array.FindAll(allGroupEntries, e => !IsLocalStatEntry(e) && (e.Text ?? "").Trim() == globalText);
+                    if (foundGlobals.Length > 0) return foundGlobals;
+                }
+                return new DataEntrie[0];
+            }
+
+            // 2. 무기 (Weapon):
+            // - 무기 공격 옵션(공속, 물피 등)이면 무기 로컬(특정) 우선
+            // - 무기에 붙은 방어구 옵션(회피, 방어도, 에쉴 등)은 캐릭터 전체 적용이므로 무조건 글로벌 선택
+            if (isWeapon)
+            {
+                var weaponLocals = Array.FindAll(candidates, e => IsLocalStatEntry(e) && GetLocalStatKind(e) == 1);
+                if (weaponLocals.Length > 0) return weaponLocals;
+
+                // 글로벌 1개만 매칭되었는데, 그룹 내에 무기 로컬(특정) 버전이 존재하는 경우 교체
+                if (candidates.Length == 1 && !IsLocalStatEntry(candidates[0]) && allGroupEntries != null)
+                {
+                    string localTextKR = (candidates[0].Text ?? "") + "(특정)";
+                    string localTextEN = (candidates[0].Text ?? "") + " (Local)";
+                    var foundLocals = Array.FindAll(allGroupEntries, e =>
+                        (e.Text == localTextKR || e.Text == localTextEN) && GetLocalStatKind(e) == 1);
+                    if (foundLocals.Length > 0) return foundLocals;
+                }
+
+                // 방어구 로컬(kind == 2)을 제거하고 글로벌 stat만 남김
+                var nonArmourLocals = Array.FindAll(candidates, e => !(IsLocalStatEntry(e) && GetLocalStatKind(e) == 2));
+                if (nonArmourLocals.Length > 0 && Array.Exists(nonArmourLocals, e => !IsLocalStatEntry(e)))
+                {
+                    return Array.FindAll(nonArmourLocals, e => !IsLocalStatEntry(e));
+                }
+
+                // 방어구 로컬만 단독 매칭된 경우, 그룹 전체에서 글로벌 stat으로 대체
+                if (allGroupEntries != null && candidates.Length > 0)
+                {
+                    string globalText = Regex.Replace(candidates[0].Text ?? "", @"\((특정|Local)\)$", "").Trim();
+                    var foundGlobals = Array.FindAll(allGroupEntries, e => !IsLocalStatEntry(e) && (e.Text ?? "").Trim() == globalText);
+                    if (foundGlobals.Length > 0) return foundGlobals;
+                }
+
+                return nonArmourLocals.Length > 0 ? nonArmourLocals : candidates;
+            }
+
+            // 3. 방어구 (Armour):
+            // - 방어구 방어 옵션(방어도, 회피, 에쉴, 막기 등)이면 방어구 로컬(특정) 우선
+            // - 방어구에 붙은 공격 옵션(공속, 물피 추가 등)은 캐릭터 전체 적용이므로 무조건 글로벌 선택
+            if (isArmour)
+            {
+                var armourLocals = Array.FindAll(candidates, e => IsLocalStatEntry(e) && GetLocalStatKind(e) == 2);
+                if (armourLocals.Length > 0) return armourLocals;
+
+                // 글로벌 1개만 매칭되었는데, 그룹 내에 방어구 로컬(특정) 버전이 존재하는 경우 교체
+                if (candidates.Length == 1 && !IsLocalStatEntry(candidates[0]) && allGroupEntries != null)
+                {
+                    string localTextKR = (candidates[0].Text ?? "") + "(특정)";
+                    string localTextEN = (candidates[0].Text ?? "") + " (Local)";
+                    var foundLocals = Array.FindAll(allGroupEntries, e =>
+                        (e.Text == localTextKR || e.Text == localTextEN) && GetLocalStatKind(e) == 2);
+                    if (foundLocals.Length > 0) return foundLocals;
+                }
+
+                // 무기 로컬(kind == 1)을 제거하고 글로벌 stat만 남김
+                var nonWeaponLocals = Array.FindAll(candidates, e => !(IsLocalStatEntry(e) && GetLocalStatKind(e) == 1));
+                if (nonWeaponLocals.Length > 0 && Array.Exists(nonWeaponLocals, e => !IsLocalStatEntry(e)))
+                {
+                    return Array.FindAll(nonWeaponLocals, e => !IsLocalStatEntry(e));
+                }
+
+                // 무기 로컬만 단독 매칭된 경우, 그룹 전체에서 글로벌 stat으로 대체
+                if (allGroupEntries != null && candidates.Length > 0)
+                {
+                    string globalText = Regex.Replace(candidates[0].Text ?? "", @"\((특정|Local)\)$", "").Trim();
+                    var foundGlobals = Array.FindAll(allGroupEntries, e => !IsLocalStatEntry(e) && (e.Text ?? "").Trim() == globalText);
+                    if (foundGlobals.Length > 0) return foundGlobals;
+                }
+
+                return nonWeaponLocals.Length > 0 ? nonWeaponLocals : candidates;
+            }
+
+            return candidates;
         }
     }
 }

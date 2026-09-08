@@ -195,6 +195,7 @@ namespace Poe2TradeSearch
         // 시작 시 GitHub 최신 릴리스와 현재 버전을 비교해 새 버전이 있으면 알림.
         // 네트워크 오류 등은 조용히 무시 (업데이트 확인 실패가 앱 사용을 막지 않도록).
         private const string ReleaseLatestApi = "https://api.github.com/repos/cheonmux/poe2tradesearch/releases/latest";
+        private string mLatestUpdateUrl = null;
 
         private void CheckUpdate(bool manualClick = false)
         {
@@ -265,17 +266,19 @@ namespace Poe2TradeSearch
 
                     Dispatcher.BeginInvoke((Action)delegate ()
                     {
-                        // 구버전인 경우 텍스트를 "현재 → 최신" 형식으로 변경하고 빨간색 표시
-                        tbVersion.Text = "v" + current.ToString(3) + " → v" + latest.ToString(3);
-                        tbVersion.Foreground = System.Windows.Media.Brushes.Red;
-                        tbVersion.ToolTip = "클릭하여 다운로드";
+                        mLatestUpdateUrl = url;
+                        // 구버전인 경우 눈에 확 띄는 문구와 굵은 글씨로 변경
+                        tbVersion.Text = "🔔 새 버전(v" + latest.ToString(3) + ") 업데이트 가능! [클릭하여 다운로드]";
+                        tbVersion.Foreground = System.Windows.Media.Brushes.OrangeRed;
+                        tbVersion.FontWeight = FontWeights.Bold;
+                        tbVersion.ToolTip = "클릭하면 최신 버전 다운로드 페이지가 열립니다.\n(현재: v" + current.ToString(3) + " → 최신: v" + latest.ToString(3) + ")";
 
                         // 수동 클릭 시 혹은 업데이트 팝업을 직접 요청했을 때만 MessageBox 노출
                         if (manualClick)
                         {
                             MessageBoxResult r = MessageBox.Show(
                                 Application.Current.MainWindow,
-                                "새 버전이 있습니다.\n\n현재: " + current + "\n최신: " + release.TagName + "\n\n다운로드 페이지를 여시겠습니까?",
+                                "새 버전이 있습니다!\n\n현재: v" + current.ToString(3) + "\n최신: " + release.TagName + "\n\n최신 리그 호환성 및 버그 수정을 위해 업데이트를 권장합니다.\n다운로드 페이지를 여시겠습니까?",
                                 "업데이트 확인",
                                 MessageBoxButton.YesNo,
                                 MessageBoxImage.Information);

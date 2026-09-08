@@ -436,17 +436,46 @@ namespace Poe2TradeSearch
                 }
             }
 
-            // 기존 설정된 리그가 목록에 없으면, 수동 추가하여 선택 유지
-            if (matchItem == null && !string.IsNullOrEmpty(selectedLeague))
-            {
-                matchItem = new System.Windows.Controls.ComboBoxItem { Tag = selectedLeague, Content = selectedLeague };
-                cbLeague.Items.Add(matchItem);
-            }
-
             if (matchItem != null)
+            {
                 cbLeague.SelectedItem = matchItem;
+            }
             else if (cbLeague.Items.Count > 0)
-                cbLeague.SelectedIndex = 0;
+            {
+                // 기존 설정된 리그가 만료되어 목록에 없으면 최신 시즌(하드코어면 최신 HC)을 기본 선택
+                bool isHc = !string.IsNullOrEmpty(selectedLeague) &&
+                    (selectedLeague.IndexOf("HC", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     selectedLeague.IndexOf("Hardcore", StringComparison.OrdinalIgnoreCase) >= 0);
+
+                System.Windows.Controls.ComboBoxItem fallbackItem = null;
+                if (isHc)
+                {
+                    foreach (System.Windows.Controls.ComboBoxItem item in cbLeague.Items)
+                    {
+                        string id = item.Tag?.ToString() ?? "";
+                        if (!id.Equals("Hardcore", StringComparison.OrdinalIgnoreCase) &&
+                            !id.Equals("Standard", StringComparison.OrdinalIgnoreCase) &&
+                            (id.StartsWith("HC ", StringComparison.OrdinalIgnoreCase) || id.IndexOf("HC", StringComparison.OrdinalIgnoreCase) >= 0))
+                        {
+                            fallbackItem = item;
+                            break;
+                        }
+                    }
+                    if (fallbackItem == null)
+                    {
+                        foreach (System.Windows.Controls.ComboBoxItem item in cbLeague.Items)
+                        {
+                            if ("Hardcore".Equals(item.Tag?.ToString(), StringComparison.OrdinalIgnoreCase))
+                            {
+                                fallbackItem = item;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                cbLeague.SelectedItem = fallbackItem ?? cbLeague.Items[0];
+            }
         }
 
         private void cbTradeServer_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
