@@ -141,6 +141,9 @@ namespace Poe2TradeSearch
             // poe.ninja 시세 백그라운드 프리로드
             System.Threading.Tasks.Task.Run(() => FetchNinjaPrices());
 
+            // 거래소 데이터가 24시간 지났으면 백그라운드 갱신
+            RefreshDataIfStale();
+
             // 새 버전 확인 (백그라운드, 실패는 조용히 무시)
             CheckUpdate(false);
 

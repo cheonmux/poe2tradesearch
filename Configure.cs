@@ -32,6 +32,17 @@ namespace Poe2TradeSearch
             { "enchant", "인챈트"},  { "crafted", "제작된"}, { "rune", "증강물"}, { "desecrated", "훼손된"}, { "sanctum", "성역"},
             { "veiled", "장막"}, { "monster", "야수"}, { "delve", "탐광"}, { "skill", "스킬"}
         };
+        // 경로석 상단 속성(클립보드 표기 KO/EN) → 거래소 map_filters id.
+        // 라벨은 거래소 fetch 응답 item.properties 이름 기준 (2026-10-21 KR/EN 실측). map_gold/map_experience는 매물이 없어 미확인.
+        internal static Dictionary<string, string> lWaystoneProperty = new Dictionary<string, string>()
+        {
+            { "부활 횟수", "map_revives" }, { "Revives Available", "map_revives" },
+            { "아이템 희귀도", "map_iir" }, { "Item Rarity", "map_iir" },
+            { "무리 규모", "map_packsize" }, { "Pack Size", "map_packsize" },
+            { "경로석 출현 확률", "map_bonus" }, { "Waystone Drop Chance", "map_bonus" },
+            { "몬스터 효율", "map_magic_monsters" }, { "Monster Effectiveness", "map_magic_monsters" },
+            { "몬스터 희귀도", "map_rare_monsters" }, { "Monster Rarity", "map_rare_monsters" }
+        };
         internal static Dictionary<string, bool> lDefaultPosition = new Dictionary<string, bool>();
 
         internal static Dictionary<string, bool> lDisable = new Dictionary<string, bool>()

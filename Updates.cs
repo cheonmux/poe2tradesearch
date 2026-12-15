@@ -33,6 +33,9 @@ namespace Poe2TradeSearch
         {
             for (int i = 0; i < rootClass.Result.Length; i++)
             {
+                // 빈 그룹이 오면 아래 Entries[0]에서 터져 자동 갱신이 매번 실패한다.
+                if (rootClass.Result[i].Entries == null || rootClass.Result[i].Entries.Length == 0) continue;
+
                 if (
                     rootClass.Result[i].Entries.Length > 0
                     && RS.lFilterType.ContainsKey(rootClass.Result[i].Entries[0].Type)
@@ -81,72 +84,57 @@ namespace Poe2TradeSearch
 
         private bool FilterDataUpdate(string path)
         {
-            bool success = false;
-            string krUrl = "https://poe.kakaogames.com/api/trade2/data/stats";
-            string enUrl = "https://www.pathofexile.com/api/trade2/data/stats";
-
-            Thread thread = new Thread(() =>
-            {
-                string krResult = SendHTTPWithRetry(null, krUrl, 5, 3, 1000);
-                if (string.IsNullOrEmpty(krResult)) return;
-
-                string enResult = SendHTTPWithRetry(null, enUrl, 5, 3, 1000);
-                if (string.IsNullOrEmpty(enResult)) return;
-
-                PoeData krData = Json.Deserialize<PoeData>(krResult);
-                ProcessFilterData(krData, true);
-                krData.Upddate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-                using (StreamWriter writer = new StreamWriter(path + "FiltersKO.txt", false, Encoding.UTF8))
-                {
-                    writer.Write(Json.Serialize<PoeData>(krData));
-                }
-
-                PoeData enData = Json.Deserialize<PoeData>(enResult);
-                ProcessFilterData(enData, false);
-                enData.Upddate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-                using (StreamWriter writer = new StreamWriter(path + "FiltersEN.txt", false, Encoding.UTF8))
-                {
-                    writer.Write(Json.Serialize<PoeData>(enData));
-                }
-
-                success = true;
-            });
-
-            thread.Start();
-            thread.Join();
-
-            return success;
+            return DataPairUpdate(path, "stats", "Filters", ProcessFilterData);
         }
 
         private bool ItemDataUpdate(string path)
         {
+            return DataPairUpdate(path, "items", "Items", null);
+        }
+
+        private bool StaticDataUpdate(string path)
+        {
+            return DataPairUpdate(path, "static", "Static", null);
+        }
+
+        // 거래소 data/{api}를 KR/EN 받아 {prefix}KO.txt / {prefix}EN.txt로 저장.
+        // 둘 다 받고 파싱까지 성공한 뒤에만 쓴다 (한쪽만 덮어써지는 것 방지).
+        // 예외는 여기서 막는다: 스레드에서 새면 앱이 종료된다 (응답이 오류 페이지인 경우 등).
+        private bool DataPairUpdate(string path, string api, string prefix, Action<PoeData, bool> process)
+        {
             bool success = false;
-            string krUrl = "https://poe.kakaogames.com/api/trade2/data/items";
-            string enUrl = "https://www.pathofexile.com/api/trade2/data/items";
+            string krUrl = "https://poe.kakaogames.com/api/trade2/data/" + api;
+            string enUrl = "https://www.pathofexile.com/api/trade2/data/" + api;
 
             Thread thread = new Thread(() =>
             {
-                string krResult = SendHTTPWithRetry(null, krUrl, 5, 3, 1000);
-                if (string.IsNullOrEmpty(krResult)) return;
-
-                string enResult = SendHTTPWithRetry(null, enUrl, 5, 3, 1000);
-                if (string.IsNullOrEmpty(enResult)) return;
-
-                PoeData krData = Json.Deserialize<PoeData>(krResult);
-                krData.Upddate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-                using (StreamWriter writer = new StreamWriter(path + "ItemsKO.txt", false, Encoding.UTF8))
+                try
                 {
-                    writer.Write(Json.Serialize<PoeData>(krData));
-                }
+                    string krResult = SendHTTPWithRetry(null, krUrl, 5, 3, 1000);
+                    if (string.IsNullOrEmpty(krResult)) return;
 
-                PoeData enData = Json.Deserialize<PoeData>(enResult);
-                enData.Upddate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-                using (StreamWriter writer = new StreamWriter(path + "ItemsEN.txt", false, Encoding.UTF8))
-                {
-                    writer.Write(Json.Serialize<PoeData>(enData));
-                }
+                    string enResult = SendHTTPWithRetry(null, enUrl, 5, 3, 1000);
+                    if (string.IsNullOrEmpty(enResult)) return;
 
-                success = true;
+                    PoeData krData = Json.Deserialize<PoeData>(krResult);
+                    PoeData enData = Json.Deserialize<PoeData>(enResult);
+                    if (krData?.Result == null || enData?.Result == null) return;
+
+                    process?.Invoke(krData, true);
+                    process?.Invoke(enData, false);
+
+                    string now = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+                    krData.Upddate = now;
+                    enData.Upddate = now;
+                    string krJson = Json.Serialize<PoeData>(krData);
+                    string enJson = Json.Serialize<PoeData>(enData);
+
+                    File.WriteAllText(path + prefix + "KO.txt", krJson, Encoding.UTF8);
+                    File.WriteAllText(path + prefix + "EN.txt", enJson, Encoding.UTF8);
+
+                    success = true;
+                }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine(prefix + " 데이터 받기 실패: " + ex.Message); }
             });
 
             thread.Start();
@@ -155,41 +143,55 @@ namespace Poe2TradeSearch
             return success;
         }
 
-        private bool StaticDataUpdate(string path)
+        // 거래소 데이터(Filters/Items/Static)가 이 시간보다 오래됐으면 다시 받는다.
+        private const double DataRefreshHours = 24;
+
+        // 앱 시작 시 1회 호출 (실행 중일 때만 동작). 파일이 없을 때만 받던 탓에 패치 후 신규 mod/베이스가 매칭 안 되던 문제 해결.
+        // 백그라운드에서 받고, 성공한 데이터만 메모리에 교체한다. 실패하면 기존 파일을 그대로 쓴다.
+        private void RefreshDataIfStale()
         {
-            bool success = false;
-            string krUrl = "https://poe.kakaogames.com/api/trade2/data/static";
-            string enUrl = "https://www.pathofexile.com/api/trade2/data/static";
+#if DEBUG
+            string path = System.IO.Path.GetFullPath(@"..\..\") + "_POE_Data\\";
+#else
+            string path = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) + "\\data\\";
+#endif
+            // 파일 수정 시각 기준: 기존 파일엔 upddate가 없는 경우가 있어 신뢰할 수 없다.
+            DateTime lastWrite = File.Exists(path + "FiltersKO.txt") ? File.GetLastWriteTimeUtc(path + "FiltersKO.txt") : DateTime.MinValue;
+            if ((DateTime.UtcNow - lastWrite).TotalHours < DataRefreshHours) return;
 
-            Thread thread = new Thread(() =>
+            System.Threading.Tasks.Task.Run(() =>
             {
-                string krResult = SendHTTPWithRetry(null, krUrl, 5, 3, 1000);
-                if (string.IsNullOrEmpty(krResult)) return;
-
-                string enResult = SendHTTPWithRetry(null, enUrl, 5, 3, 1000);
-                if (string.IsNullOrEmpty(enResult)) return;
-
-                PoeData krData = Json.Deserialize<PoeData>(krResult);
-                krData.Upddate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-                using (StreamWriter writer = new StreamWriter(path + "StaticKO.txt", false, Encoding.UTF8))
+                try
                 {
-                    writer.Write(Json.Serialize<PoeData>(krData));
-                }
+                    PoeData[] filters = FilterDataUpdate(path) ? ReadDataPair(path, "Filters") : null;
+                    PoeData[] items = ItemDataUpdate(path) ? ReadDataPair(path, "Items") : null;
+                    PoeData[] statics = StaticDataUpdate(path) ? ReadDataPair(path, "Static") : null;
 
-                PoeData enData = Json.Deserialize<PoeData>(enResult);
-                enData.Upddate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-                using (StreamWriter writer = new StreamWriter(path + "StaticEN.txt", false, Encoding.UTF8))
-                {
-                    writer.Write(Json.Serialize<PoeData>(enData));
+                    // 파싱(UI 스레드)과 겹치지 않게 교체는 UI 스레드에서.
+                    Dispatcher.BeginInvoke((Action)(() =>
+                    {
+                        if (filters != null)
+                        {
+                            mFilterData = filters;
+                            BuildFilterIndex(0);
+                            BuildFilterIndex(1);
+                        }
+                        if (items != null) mItemsData = items;
+                        if (statics != null) mStaticData = statics;
+                    }));
                 }
-
-                success = true;
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine("데이터 자동 갱신 실패: " + ex.Message); }
             });
+        }
 
-            thread.Start();
-            thread.Join();
-
-            return success;
+        // {prefix}KO.txt, {prefix}EN.txt → [0]=KO, [1]=EN
+        private PoeData[] ReadDataPair(string path, string prefix)
+        {
+            return new PoeData[]
+            {
+                Json.Deserialize<PoeData>(File.ReadAllText(path + prefix + "KO.txt", Encoding.UTF8)),
+                Json.Deserialize<PoeData>(File.ReadAllText(path + prefix + "EN.txt", Encoding.UTF8))
+            };
         }
 
         // 시작 시 GitHub 최신 릴리스와 현재 버전을 비교해 새 버전이 있으면 알림.

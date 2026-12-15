@@ -136,7 +136,7 @@ namespace Poe2TradeSearch
                         new ConfigShortcut { Keycode = 113, Ctrl = false, Value = "{ENTER}/hideout{ENTER}" },
                         new ConfigShortcut { Keycode = 116, Ctrl = false, Value = "{ENTER}/remaining{ENTER}" }
                     },
-                    Version = new string[] { "0.5.9", "0.5.9.0" }
+                    Version = new string[] { "0.5.11", "0.5.11.0" }
                 };
             }
         }
@@ -566,8 +566,25 @@ namespace Poe2TradeSearch
         [DataContract]
         internal class q_Equipment_filters_filters
         {
-            [DataMember(Name = "rune_sockets")]
-            internal q_Min_And_Max RuneSockets = new q_Min_And_Max();
+            [DataMember(Name = "rune_sockets", EmitDefaultValue = false)]
+            internal q_Min_And_Max RuneSockets = null;
+            [DataMember(Name = "pdps", EmitDefaultValue = false)]
+            internal q_Min_And_Max Pdps = null;
+            [DataMember(Name = "edps", EmitDefaultValue = false)]
+            internal q_Min_And_Max Edps = null;
+            [DataMember(Name = "dps", EmitDefaultValue = false)]
+            internal q_Min_And_Max Dps = null;
+
+            // id = pdps / edps / dps
+            internal void Set(string id, q_Min_And_Max value)
+            {
+                switch (id)
+                {
+                    case "pdps": Pdps = value; break;
+                    case "edps": Edps = value; break;
+                    case "dps": Dps = value; break;
+                }
+            }
         }
 
         [DataContract]
@@ -609,8 +626,34 @@ namespace Poe2TradeSearch
         [DataContract]
         internal class q_Map_filters_filters
         {
-            [DataMember(Name = "map_tier")]
-            internal q_Min_And_Max Tier = new q_Min_And_Max();
+            [DataMember(Name = "map_tier", EmitDefaultValue = false)]
+            internal q_Min_And_Max Tier = null;
+            [DataMember(Name = "map_revives", EmitDefaultValue = false)]
+            internal q_Min_And_Max Revives = null;
+            [DataMember(Name = "map_iir", EmitDefaultValue = false)]
+            internal q_Min_And_Max Iir = null;
+            [DataMember(Name = "map_packsize", EmitDefaultValue = false)]
+            internal q_Min_And_Max Packsize = null;
+            [DataMember(Name = "map_bonus", EmitDefaultValue = false)]
+            internal q_Min_And_Max Bonus = null;
+            [DataMember(Name = "map_magic_monsters", EmitDefaultValue = false)]
+            internal q_Min_And_Max MagicMonsters = null;
+            [DataMember(Name = "map_rare_monsters", EmitDefaultValue = false)]
+            internal q_Min_And_Max RareMonsters = null;
+
+            // id = RS.lWaystoneProperty 값 (map_iir 등)
+            internal void Set(string id, q_Min_And_Max value)
+            {
+                switch (id)
+                {
+                    case "map_revives": Revives = value; break;
+                    case "map_iir": Iir = value; break;
+                    case "map_packsize": Packsize = value; break;
+                    case "map_bonus": Bonus = value; break;
+                    case "map_magic_monsters": MagicMonsters = value; break;
+                    case "map_rare_monsters": RareMonsters = value; break;
+                }
+            }
         }
 
         [DataContract]
@@ -697,6 +740,10 @@ namespace Poe2TradeSearch
 
             [DataMember(Name = "filters")]
             internal q_Stats_filters[] Filters;
+
+            // type이 "count"일 때만 사용 (Filters 중 Min개 이상 일치). "and" 그룹은 null로 두어 직렬화에서 뺀다.
+            [DataMember(Name = "value", EmitDefaultValue = false)]
+            internal q_Min_And_Max Value;
         }
 
         [DataContract]

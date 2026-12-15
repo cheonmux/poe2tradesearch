@@ -109,36 +109,45 @@ namespace Poe2TradeSearch
             btnSearch.Content = (is_kor ? "" : "글로벌 ") + "거래소에서 " + (isExchange ? "대량 " : "") + "찾기";
         }
 
-        private void setDPS(string physical, string elemental, string chaos, string quality, string perSecond, double phyDmgIncr, double speedIncr)
+        // 현재 퀄리티·공속 그대로의 DPS (거래소 pdps/edps/dps와 같은 기준). 반환: { 물리, 원소, 총(물리+원소+카오스) }
+        private double[] setDPS(string physical, string elemental, string chaos, string perSecond)
         {
-            // DPS 계산 POE-TradeMacro 참고
-
-            double physicalDPS = DamageToDPS(physical);
-            double elementalDPS = DamageToDPS(elemental);
-            double chaosDPS = DamageToDPS(chaos);
-
-            double quality20Dps = quality == "" ? 0 : StrToDouble(quality, 0);
             double attacksPerSecond = StrToDouble(Regex.Replace(perSecond, "[^0-9.]", ""), 0);
 
-            if (speedIncr > 0)
-            {
-                double baseAttackSpeed = attacksPerSecond / (speedIncr / 100 + 1);
-                double modVal = baseAttackSpeed % 0.05;
-                baseAttackSpeed += modVal > 0.025 ? (0.05 - modVal) : -modVal;
-                attacksPerSecond = baseAttackSpeed * (speedIncr / 100 + 1);
-            }
-
-            physicalDPS = (physicalDPS / 2) * attacksPerSecond;
-            elementalDPS = (elementalDPS / 2) * attacksPerSecond;
-            chaosDPS = (chaosDPS / 2) * attacksPerSecond;
-
-            //20 퀄리티 보다 낮을땐 20 퀄리티 기준으로 계산
-            quality20Dps = quality20Dps < 20 ? physicalDPS * (phyDmgIncr + 120) / (phyDmgIncr + quality20Dps + 100) : 0;
-            physicalDPS = quality20Dps > 0 ? quality20Dps : physicalDPS;
+            double physicalDPS = DamageToDPS(physical) / 2 * attacksPerSecond;
+            double elementalDPS = DamageToDPS(elemental) / 2 * attacksPerSecond;
+            double chaosDPS = DamageToDPS(chaos) / 2 * attacksPerSecond;
+            double totalDPS = physicalDPS + elementalDPS + chaosDPS;
 
             lbDPS.Content = "DPS: P." + Math.Round(physicalDPS, 2).ToString() +
                             " + E." + Math.Round(elementalDPS, 2).ToString() +
-                            " = T." + Math.Round(physicalDPS + elementalDPS + chaosDPS, 2).ToString();
+                            " = T." + Math.Round(totalDPS, 2).ToString();
+
+            return new double[] { physicalDPS, elementalDPS, totalDPS };
+        }
+
+        /// <summary>
+        /// 베이스명 → 카테고리. Parser.txt는 고정 목록이라 신규 베이스(예: 시간 셉터)가 빠져 있으므로,
+        /// 없으면 자동 갱신되는 거래소 아이템 목록에서 찾는다.
+        /// 장비만 대상: 젬/화폐/지도는 카테고리 유무로 다른 처리 경로를 타므로 기존 동작을 유지한다.
+        /// </summary>
+        private ParserDictionary FindCategory(string baseName, byte z)
+        {
+            if (string.IsNullOrEmpty(baseName)) return null;
+
+            ParserDictionary known = Array.Find(mParserData.Category.Entries, x => x.Text[z] == baseName);
+            if (known != null) return known;
+
+            DataResult[] groups = mItemsData[z]?.Result;
+            if (groups == null) return null;
+
+            foreach (DataResult group in groups)
+            {
+                if (group.Id != "weapon" && group.Id != "armour" && group.Id != "accessory") continue;
+                if (group.Entries != null && Array.Exists(group.Entries, x => x.Type == baseName))
+                    return new ParserDictionary { Id = group.Id, Key = group.Id, Text = new string[] { baseName, baseName } };
+            }
+            return null;
         }
 
         private void ItemTextParser(string itemText, bool isWinShow = true)
@@ -182,8 +191,7 @@ namespace Poe2TradeSearch
                     ParserDictionary rarity = Array.Find(PS.Rarity.Entries, x => x.Text[z] == item_rarity);
                     string rarity_id = rarity != null ? rarity.Id : "";
 
-                    ParserDictionary category = Array.Find(PS.Category.Entries, x => x.Text[z] == item_type)
-                                            ?? Array.Find(PS.Category.Entries, x => x.Text[z] == item_name);
+                    ParserDictionary category = FindCategory(item_type, z) ?? FindCategory(item_name, z);
 
                     // 마법(magic) 아이템은 이름이 "접두 + 베이스 + 접미"라 풀네임으론 category 매칭 실패.
                     // 일반(normal)도 "특출난" 등 품질 접두가 붙어 풀네임 매칭 실패할 수 있음.
@@ -195,7 +203,7 @@ namespace Poe2TradeSearch
                         for (int i = 0; i < toks.Length && category == null; i++)
                         {
                             string cand = string.Join(" ", toks, i, toks.Length - i);
-                            category = Array.Find(PS.Category.Entries, x => x.Text[z] == cand);
+                            category = FindCategory(cand, z);
                         }
                     }
 
@@ -205,12 +213,12 @@ namespace Poe2TradeSearch
 
                     int k = 0, baki = 0;
                     string currentTier = "";
-                    double attackSpeedIncr = 0, PhysicalDamageIncr = 0;
                     bool is_prophecy = false;
                     int prefixCount = 0, suffixCount = 0;
                     string currentSectionType = "explicit"; // 현재 { } 헤더 기반 섹션 타입
 
                     List<Itemfilter> itemfilters = new List<Itemfilter>();
+                    List<KeyValuePair<string, double>> waystoneProps = new List<KeyValuePair<string, double>>(); // (클립보드 라벨, 값)
 
                     Dictionary<string, string> lItemOption = new Dictionary<string, string>()
                     {
@@ -350,6 +358,14 @@ namespace Poe2TradeSearch
                             {
                                 if (lItemOption[asKey] == "")
                                     lItemOption[asKey] = asTmp.Length > 1 ? asTmp[1].Trim() : "_TRUE_";
+                            }
+                            else if (cate_ids[0] == "map" && asTmp.Length > 1 && RS.lWaystoneProperty.ContainsKey(asKey))
+                            {
+                                // 경로석 상단 속성은 아이템 레벨보다 앞 구획이라 stat 매칭을 못 탐 → map_filters 행으로 따로 추가.
+                                // 행은 mod 뒤에 붙인다(AddWaystonePropertyRows): 먼저 붙이면 10줄 한도에 mod가 잘린다.
+                                Match mVal = Regex.Match(asTmp[1], @"[+-]?[0-9]+(?:\.[0-9]+)?");
+                                double val = mVal.Success ? StrToDouble(mVal.Value, 99999) : 99999;
+                                waystoneProps.Add(new KeyValuePair<string, double>(asKey, val));
                             }
                             else
                             {
@@ -572,16 +588,6 @@ namespace Poe2TradeSearch
 
                                         itemfilters.Add(itemfilter);
 
-                                        string cleanStatText = filter.Text.Replace("(특정)", "").Replace(" (Local)", "").Trim();
-                                        if ((filter.Text == PS.AttackSpeedIncr.Text[z] || cleanStatText == PS.AttackSpeedIncr.Text[z]) && min > 0 && min < 999)
-                                        {
-                                            attackSpeedIncr += min;
-                                        }
-                                        else if ((filter.Text == PS.PhysicalDamageIncr.Text[z] || cleanStatText == PS.PhysicalDamageIncr.Text[z]) && min > 0 && min < 9999)
-                                        {
-                                            PhysicalDamageIncr += min;
-                                        }
-
                                         k++;
                                     }
                                 }
@@ -590,6 +596,27 @@ namespace Poe2TradeSearch
                     }
                     }
                     ParseModSections();
+
+                    // ── 1-1) 경로석 상단 속성 행: mod를 다 채운 뒤 남는 자리에만 ──
+                    void AddWaystonePropertyRows()
+                    {
+                    foreach (KeyValuePair<string, double> prop in waystoneProps)
+                    {
+                        if (k >= 10) break;
+
+                        ComboBox cbMap = (ComboBox)this.FindName("cbOpt" + k);
+                        cbMap.Items.Add(new FilterEntrie("map." + RS.lWaystoneProperty[prop.Key], "경로석"));
+                        cbMap.SelectedIndex = 0;
+                        ((TextBox)this.FindName("tbOpt" + k)).Text = prop.Key;
+                        ((TextBox)this.FindName("tbOpt" + k + "_0")).Text = prop.Value == 99999 ? "" : prop.Value.ToString();
+                        ((TextBox)this.FindName("tbOpt" + k + "_1")).Text = "";
+                        ((CheckBox)this.FindName("tbOpt" + k + "_2")).IsChecked = true;
+
+                        itemfilters.Add(new Itemfilter { id = "map", text = prop.Key, min = prop.Value, max = 99999, disabled = false });
+                        k++;
+                    }
+                    }
+                    AddWaystonePropertyRows();
 
                     // ── 2) 빈 접두어/접미어 슬롯 자동 추가 ──
                     // 희귀/마법 아이템: 빈 접두어/접미어 슬롯 자동 추가 (지도 제외)
@@ -843,10 +870,29 @@ namespace Poe2TradeSearch
 
                         if (!is_unIdentify && cate_ids[0] == "weapon")
                         {
-                            setDPS(
+                            double[] dps = setDPS(
                                     lItemOption[PS.PhysicalDamage.Text[z]], lItemOption[PS.ElementalDamage.Text[z]], lItemOption[PS.ChaosDamage.Text[z]],
-                                    item_quality, lItemOption[PS.AttacksPerSecond.Text[z]], PhysicalDamageIncr, attackSpeedIncr
+                                    lItemOption[PS.AttacksPerSecond.Text[z]]
                                 );
+
+                            // DPS 행 (거래소 equipment_filters). 기본 미체크, 최솟값은 내림해서 자기 자신이 빠지지 않게.
+                            string[] dpsIds = { "pdps", "edps", "dps" };
+                            string[] dpsLabels = { "물리 DPS", "원소 DPS", "총 DPS" };
+                            for (int d = 0; d < dpsIds.Length && k < 10; d++)
+                            {
+                                if (dps[d] <= 0) continue;
+                                double dpsMin = Math.Floor(dps[d]);
+
+                                ComboBox cbDps = (ComboBox)this.FindName("cbOpt" + k);
+                                cbDps.Items.Add(new FilterEntrie("equip." + dpsIds[d], "DPS"));
+                                cbDps.SelectedIndex = 0;
+                                ((TextBox)this.FindName("tbOpt" + k)).Text = dpsLabels[d];
+                                ((TextBox)this.FindName("tbOpt" + k + "_0")).Text = dpsMin.ToString();
+                                ((TextBox)this.FindName("tbOpt" + k + "_1")).Text = "";
+
+                                itemfilters.Add(new Itemfilter { id = "equip", text = dpsLabels[d], min = dpsMin, max = 99999, disabled = true });
+                                k++;
+                            }
                         }
                     }
                     }
@@ -1136,12 +1182,15 @@ namespace Poe2TradeSearch
                     JQ.Filters.Trade.Filters.Price.Min = itemOptions.PriceMin;
                 }
 
-                // equipment_filters: 홈(rune_sockets) 체크시에만 포함
-                if (itemOptions.ChkSocket == true)
+                // equipment_filters: 홈(rune_sockets) 체크 또는 DPS(equip.*) 행이 체크됐을 때만 포함
+                List<Itemfilter> equipProps = itemOptions.itemfilters.FindAll(f => f.id.StartsWith("equip.") && !f.disabled);
+                if (itemOptions.ChkSocket == true || equipProps.Count > 0)
                 {
                     JQ.Filters.Equipment = new q_Equipment_filters();
-                    JQ.Filters.Equipment.Filters.RuneSockets.Min = itemOptions.SocketMin;
-                    JQ.Filters.Equipment.Filters.RuneSockets.Max = itemOptions.SocketMax;
+                    if (itemOptions.ChkSocket == true)
+                        JQ.Filters.Equipment.Filters.RuneSockets = new q_Min_And_Max { Min = itemOptions.SocketMin, Max = itemOptions.SocketMax };
+                    foreach (Itemfilter f in equipProps)
+                        JQ.Filters.Equipment.Filters.Set(f.id.Substring(6), new q_Min_And_Max { Min = f.min, Max = f.max });
                 }
 
                 // type_filters: 퀄리티 체크시 포함, 미체크시 99999 → 직렬화 후 제거됨
@@ -1163,30 +1212,34 @@ namespace Poe2TradeSearch
                     JQ.Filters.Misc.Filters.Identified.Option = itemOptions.ChkUnidentify == true ? "false" : "any";
                 }
 
-                // map_filters: 맵 티어 체크시에만 포함
-                if (Inherit == "map" && itemOptions.ChkLv == true)
+                // map_filters: 맵 티어 체크 또는 경로석 속성(map.*) 행이 체크됐을 때만 포함
+                bool useMapTier = Inherit == "map" && itemOptions.ChkLv == true;
+                List<Itemfilter> mapProps = itemOptions.itemfilters.FindAll(f => f.id.StartsWith("map.") && !f.disabled);
+                if (useMapTier || mapProps.Count > 0)
                 {
                     JQ.Filters.Map = new q_Map_filters();
-                    JQ.Filters.Map.Filters.Tier.Min = itemOptions.LvMin;
-                    JQ.Filters.Map.Filters.Tier.Max = itemOptions.LvMax;
+                    if (useMapTier)
+                        JQ.Filters.Map.Filters.Tier = new q_Min_And_Max { Min = itemOptions.LvMin, Max = itemOptions.LvMax };
+                    foreach (Itemfilter f in mapProps)
+                        JQ.Filters.Map.Filters.Set(f.id.Substring(4), new q_Min_And_Max { Min = f.min, Max = f.max });
                 }
+
+                // map.* / equip.* 행은 위 map_filters / equipment_filters로 갔으므로 stats에서는 제외
+                int statCount = itemOptions.itemfilters.FindAll(f => !f.id.StartsWith("map.") && !f.id.StartsWith("equip.")).Count;
 
                 bool error_filter = false;
 
-                if (itemOptions.itemfilters.Count > 0)
+                if (statCount > 0)
                 {
-                    JQ.Stats = new q_Stats[1];
-                    JQ.Stats[0] = new q_Stats();
-                    JQ.Stats[0].Type = "and";
-                    JQ.Stats[0].Filters = new q_Stats_filters[itemOptions.itemfilters.Count];
-
-                    int idx = 0;
+                    List<q_Stats_filters> andFilters = new List<q_Stats_filters>();
+                    List<q_Stats> countGroups = new List<q_Stats>();
 
                     for (int i = 0; i < itemOptions.itemfilters.Count; i++)
                     {
                         string input = itemOptions.itemfilters[i].text;
                         string id = itemOptions.itemfilters[i].id;
                         string type = itemOptions.itemfilters[i].id.Split('.')[0];
+                        if (type == "map" || type == "equip") continue;
 
                         if (input.Trim() != "")
                         {
@@ -1207,15 +1260,32 @@ namespace Poe2TradeSearch
 
                             DataEntrie filter = Array.Find(filterResult.Entries, x => x.Id == id && x.Type == type);
 
-                            JQ.Stats[0].Filters[idx] = new q_Stats_filters();
-                            JQ.Stats[0].Filters[idx].Value = new q_Min_And_Max();
-
                             if (filter != null && (filter.Id ?? "").Trim() != "")
                             {
-                                JQ.Stats[0].Filters[idx].Disabled = itemOptions.itemfilters[i].disabled == true;
-                                JQ.Stats[0].Filters[idx].Value.Min = itemOptions.itemfilters[i].min;
-                                JQ.Stats[0].Filters[idx].Value.Max = itemOptions.itemfilters[i].max;
-                                JQ.Stats[0].Filters[idx++].Id = filter.Id;
+                                Itemfilter row = itemOptions.itemfilters[i];
+                                q_Stats_filters ToStatFilter(string statId) => new q_Stats_filters
+                                {
+                                    Id = statId,
+                                    Disabled = row.disabled,
+                                    Value = new q_Min_And_Max { Min = row.min, Max = row.max }
+                                };
+
+                                // 문구가 완전히 같은 stat이 여럿이면(예: "주문 피해 #% 증폭" 3개) 텍스트만으로는
+                                // 아이템의 실제 ID를 알 수 없다 → "그중 1개 이상 일치"(count) 그룹으로 검색.
+                                DataEntrie[] twins = row.disabled ? new DataEntrie[0] : FindSameTextStats(filter, filterResult.Entries);
+                                if (twins.Length > 1)
+                                {
+                                    countGroups.Add(new q_Stats
+                                    {
+                                        Type = "count",
+                                        Value = new q_Min_And_Max { Min = 1, Max = 99999 },
+                                        Filters = Array.ConvertAll(twins, t => ToStatFilter(t.Id))
+                                    });
+                                }
+                                else
+                                {
+                                    andFilters.Add(ToStatFilter(filter.Id));
+                                }
                             }
                             else
                             {
@@ -1223,13 +1293,18 @@ namespace Poe2TradeSearch
                                 itemOptions.itemfilters[i].isNull = true;
 
                                 // 오류 방지를 위해 널값시 아무거나 추가
-                                JQ.Stats[0].Filters[idx].Disabled = true;
-                                JQ.Stats[0].Filters[idx].Value.Min = 99999;
-                                JQ.Stats[0].Filters[idx].Value.Max = 99999;
-                                JQ.Stats[0].Filters[idx++].Id = "temp_ids";
+                                andFilters.Add(new q_Stats_filters
+                                {
+                                    Id = "temp_ids",
+                                    Disabled = true,
+                                    Value = new q_Min_And_Max { Min = 99999, Max = 99999 }
+                                });
                             }
                         }
                     }
+
+                    countGroups.Insert(0, new q_Stats { Type = "and", Filters = andFilters.ToArray() });
+                    JQ.Stats = countGroups.ToArray();
                 }
 
                 //if (!ckSocket.Dispatcher.CheckAccess())
@@ -2138,6 +2213,17 @@ private ParserDictionary GetExchangeItem(string id)
             if (text.EndsWith("(특정)") || text.EndsWith("(Local)")) return true;
             string[] parts = (entry.Id ?? "").Split('.');
             return parts.Length == 2 && RS.lParticular.ContainsKey(parts[1]);
+        }
+
+        /// <summary>
+        /// 같은 그룹에서 문구가 완전히 같은 stat 전부(자기 자신 포함).
+        /// 로컬(특정)/글로벌은 ResolveStatEntriesForCategory가 이미 골랐으므로 서로 섞지 않는다.
+        /// </summary>
+        private static DataEntrie[] FindSameTextStats(DataEntrie entry, DataEntrie[] groupEntries)
+        {
+            bool isLocal = IsLocalStatEntry(entry);
+            return Array.FindAll(groupEntries, e =>
+                e.Text == entry.Text && e.Type == entry.Type && IsLocalStatEntry(e) == isLocal);
         }
 
         /// <summary>
