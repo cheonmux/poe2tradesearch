@@ -49,6 +49,7 @@ namespace Poe2TradeSearch
             mAutoSearchTimer.Interval = TimeSpan.FromSeconds(1);
             mAutoSearchTimer.Tick += new EventHandler(AutoSearchTimer_Tick);
             tkPriceInfo.Tag = tkPriceInfo.Text = "시세를 검색하려면 클릭해주세요";
+            AttachExactRowHandlers();
 
             // 시세 창에 마우스가 올라가 있으면 자동 숨김 보류.
             // hover 판정은 상태변수 대신 WPF 실시간 속성 this.IsMouseOver를 사용한다(아래 RestartHideTimer/HideTimer_Tick).
@@ -254,7 +255,7 @@ namespace Poe2TradeSearch
             }
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
+        private async void Button_Click(object sender, RoutedEventArgs e)
         {
             string sEntity;
             string[] exchange = null;
@@ -311,27 +312,30 @@ namespace Poe2TradeSearch
                         return;
                     }
 
+                    // 응답을 기다리는 동안 UI를 막지 않는다. 버튼은 중복 요청을 막기 위해 잠근다.
+                    ItemBaseName searchedItem = mItemBaseName;
                     string request_result = null;
-
-                    // 마우스 훜시 프로그램에 딜레이가 생겨 쓰레드 처리
-                    Thread thread = new Thread(() =>
+                    btnSearch.IsEnabled = false;
+                    try
                     {
-                        request_result = SendHTTP(sEntity, RS.TradeApi[RS.ServerLang] + RS.ServerType, mConfigData.Options.ServerTimeout);
-                        if ((request_result ?? "") != "")
+                        request_result = await System.Threading.Tasks.Task.Run(() =>
                         {
-                            try
+                            string response = SendHTTP(sEntity, RS.TradeApi[RS.ServerLang] + RS.ServerType, mConfigData.Options.ServerTimeout);
+                            if (!string.IsNullOrEmpty(response))
                             {
-                                ResultData resultData = Json.Deserialize<ResultData>(request_result);
-                                // API 응답 id를 브라우저로 열기 전 검증 (URL 조작/명령 탈취 방지)
-                                if (IsSafeTradeId(resultData.ID))
-                                    Process.Start(RS.TradeUrl[RS.ServerLang] + RS.ServerType + "/" + resultData.ID);
+                                try
+                                {
+                                    ResultData resultData = Json.Deserialize<ResultData>(response);
+                                    // API 응답 id를 브라우저로 열기 전 검증 (URL 조작/명령 탈취 방지)
+                                    if (IsSafeTradeId(resultData.ID))
+                                        Process.Start(RS.TradeUrl[RS.ServerLang] + RS.ServerType + "/" + resultData.ID);
+                                }
+                                catch (Exception ex) { AppLog.Write("[BROWSER] 열기 실패: " + ex.Message + "\r\n"); }
                             }
-                            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("브라우저 열기 실패: " + ex.Message); }
-                        }
-                    });
-
-                    thread.Start();
-                    thread.Join();
+                            return response;
+                        });
+                    }
+                    finally { btnSearch.IsEnabled = true; }
 
                     if ((request_result ?? "") == "")
                     {
@@ -355,6 +359,9 @@ namespace Poe2TradeSearch
                         }
                         return;
                     }
+
+                    // 기다리는 사이 다른 아이템을 복사했으면 그 시세 창은 닫지 않는다.
+                    if (!ReferenceEquals(searchedItem, mItemBaseName)) return;
                 }
             }
 
@@ -525,6 +532,53 @@ namespace Poe2TradeSearch
             if (mConfigData == null) return;
             mConfigData.Options.SearchMinTier = ckMinTier.IsChecked == true;
             SaveConfig();
+            if (ckMinTier.IsChecked == true) ckExact.IsChecked = false; // 서로 반대 기능
+        }
+
+        // "정확히" 토글: 조건만 바꾸고 검색은 하지 않는다. 자동 체크된 옵션이 많으면 0건이 되기 쉬워,
+        // 비교할 옵션을 고른 뒤 시세 글자를 클릭해 검색하게 한다. 설정에는 저장하지 않는다.
+        private void ckExact_Changed(object sender, RoutedEventArgs e)
+        {
+            if (mExactUpdating) return;
+
+            bool isExact = ckExact.IsChecked == true;
+            if (isExact)
+            {
+                ckMinTier.IsChecked = false;
+                // 최저값으로 파싱한 행에는 실제 수치가 없으므로 원문을 다시 파싱한다.
+                if (mParsedWithMinTier && !string.IsNullOrEmpty(mLastItemText))
+                {
+                    mSkipAutoSearch = true;
+                    try { ItemTextParser(mLastItemText); }
+                    finally { mSkipAutoSearch = false; }
+                    SetExactChecked(true); // 파싱이 꺼 놓은 체크를 되돌린다
+                }
+            }
+            ApplyExactRows(isExact);
+            if (bdExchange.Visibility == Visibility.Visible) return; // 화폐는 옵션 조건이 없다 → 떠 있는 시세를 유지
+
+            // 이전 조건의 결과가 새 조건의 시세로 보이지 않게 지운다.
+            mPriceCts?.Cancel();
+            mLockUpdatePrice = false;
+            mAutoSearchTimer.Stop();
+            liPrice.Items.Clear();
+            tkPriceCount.Text = "";
+            cbPriceListTotal.Text = "0/0 검색";
+            tkPriceInfo.Text = isExact ? "클릭하면 정확히 일치하는 시세를 검색합니다" : (string)tkPriceInfo.Tag;
+            tkPrice_ReSet(null, null);
+        }
+
+        // 사용자가 검색 조건을 바꿨을 때 바로 다시 검색 (자동 검색을 끈 경우와 화폐는 제외)
+        private void RestartPriceSearch()
+        {
+            if (mItemBaseName == null || mConfigData == null || mConfigData.Options.AutoSearchDelay <= 0) return;
+            if (this.Visibility != Visibility.Visible || bdExchange.Visibility == Visibility.Visible) return;
+
+            mPriceCts?.Cancel();
+            mLockUpdatePrice = false;
+            mAutoSearchTimer.Stop();
+            mHideTimer?.Stop();
+            UpdatePriceThreadWorker(GetItemOptions(), null);
         }
 
         private void tkPrice_ReSet(object sender, RoutedEventArgs e)
@@ -578,6 +632,9 @@ namespace Poe2TradeSearch
         private void cbName_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             SetSearchButtonText(RS.ServerLang == 0);
+
+            // 파싱 중 변경은 핸들러를 떼고 하므로 여기로 오지 않는다.
+            if (cbName.SelectedIndex >= 0) RestartPriceSearch();
         }
 
         private void Button_Click_4(object sender, RoutedEventArgs e)

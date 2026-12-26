@@ -14,28 +14,36 @@ namespace Poe2TradeSearch
     /// </summary>
     public partial class App : Application, IDisposable
     {
-        private string logFilePath;
-
         private System.Windows.Forms.NotifyIcon TrayIcon;
+
+        // 시작 처리가 끝난 뒤의 UI 오류는 기록만 하고 계속 실행한다.
+        private bool mStartupCompleted = false;
+
+        // 같은 오류가 끝없이 반복되는 경우(예: 화면 그리기 오류)를 막는 한도
+        private const int MaxErrorsInWindow = 5;
+        private static readonly TimeSpan ErrorWindow = TimeSpan.FromSeconds(10);
+        private readonly System.Collections.Generic.Queue<DateTime> mRecentErrors = new System.Collections.Generic.Queue<DateTime>();
 
         private void AppDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
-            RunException(e.Exception);
+            WriteException("UI", e.Exception);
             e.Handled = true;
+
+            DateTime now = DateTime.UtcNow;
+            mRecentErrors.Enqueue(now);
+            while (now - mRecentErrors.Peek() > ErrorWindow) mRecentErrors.Dequeue();
+
+            if (!mStartupCompleted || e.Exception is OutOfMemoryException || mRecentErrors.Count >= MaxErrorsInWindow)
+            {
+                AppLog.Write("[UI] 오류로 프로그램을 종료합니다.\r\n\r\n");
+                Shutdown(e.Exception.HResult);
+            }
         }
 
-        private void RunException(Exception ex)
+        private static void WriteException(string source, Exception ex)
         {
-            try
-            {
-                File.AppendAllText(logFilePath, String.Format("{0} Error:  {1}\r\n\r\n{2}\r\n\r\n", ex.Source, ex.Message, ex.StackTrace));
-            }
-            catch { }
-
-            if (ex.InnerException != null)
-                RunException(ex.InnerException);
-            else
-                Application.Current.Shutdown(ex.HResult);
+            for (Exception cur = ex; cur != null; cur = cur.InnerException)
+                AppLog.Write(String.Format("[{0}] {1}: {2}\r\n{3}\r\n\r\n", source, cur.GetType().Name, cur.Message, cur.StackTrace));
         }
 
         private Mutex m_Mutex = null;
@@ -74,12 +82,11 @@ namespace Poe2TradeSearch
                 return;
             }
 
-            logFilePath = Assembly.GetExecutingAssembly().Location;
-            logFilePath = logFilePath.Remove(logFilePath.Length - 4) + ".log";
-
-            if (File.Exists(logFilePath)) File.Delete(logFilePath);
+            AppLog.RotateOnStartup();
 
             Application.Current.DispatcherUnhandledException += AppDispatcherUnhandledException;
+            // 작업 스레드 오류는 종료를 막을 수 없으므로 원인만 남긴다.
+            AppDomain.CurrentDomain.UnhandledException += (s, a) => WriteException("FATAL", a.ExceptionObject as Exception);
 
             Uri uri = new Uri("pack://application:,,,/Poe2TradeSearch;component/Icon1.ico");
             using (Stream iconStream = Application.GetResourceStream(uri).Stream)
@@ -133,6 +140,9 @@ namespace Poe2TradeSearch
             }
 
             base.OnStartup(e);
+
+            // 창 Loaded 처리(우선순위가 더 높음)가 끝난 뒤에 실행된다.
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => mStartupCompleted = true));
         }
 
         protected override void OnExit(ExitEventArgs e)

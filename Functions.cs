@@ -204,6 +204,7 @@ namespace Poe2TradeSearch
         [DllImport("user32.dll")] internal static extern IntPtr WindowFromPoint(System.Drawing.Point point);
 
         [DllImport("user32.dll")] internal static extern IntPtr GetAncestor(IntPtr hWnd, uint gaFlags);
+        [DllImport("user32.dll")] internal static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr processId);
 
         [DllImport("user32.dll")] internal static extern bool SetForegroundWindow(IntPtr hWnd);
 
@@ -325,6 +326,7 @@ namespace Poe2TradeSearch
         [DllImport("user32.dll")] internal static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
 
         [DllImport("user32.dll")] internal static extern short GetKeyState(int nVirtKey);
+        [DllImport("user32.dll")] internal static extern short GetAsyncKeyState(int nVirtKey);
     }
 
     internal static class GamePad
@@ -468,7 +470,13 @@ namespace Poe2TradeSearch
         private volatile Dictionary<string, double> mNinjaCache = new Dictionary<string, double>();
         private double mNinjaExaltedRate = 1.0;
         private DateTime mNinjaLastFetch = DateTime.MinValue;
-        private static readonly string[] NinjaTypes = { "Currency", "Runes", "Expedition", "Verisium", "Essences", "SoulCores", "Fragments", "Breach", "UncutGems", "Idols", "LineageSupportGems", "Delirium", "Abyss", "Ritual" };
+        private DateTime mNinjaLastFailure = DateTime.MinValue;
+        private string mNinjaCacheLeague = null;
+        private readonly object mNinjaFetchLock = new object();
+        private const int NinjaParallel = 4;
+        private const int NinjaCacheMinutes = 30;
+        private const int NinjaRetrySeconds = 60;
+        private static readonly string[] NinjaTypes = { "Currency", "Runes", "Expedition", "Verisium", "Essences", "SoulCores", "Fragments", "Breach", "UncutGems", "Idols", "LineageSupportGems", "Delirium", "Abyss", "Ritual", "Forgemarks" };
 
         // 공식 거래소 API(/api/trade2/data/leagues)를 호출하여 활성 POE2 리그 목록을 가져옴.
         internal static List<LeagueEntry> FetchLeagues(int tradeServer = 0)
@@ -526,42 +534,83 @@ namespace Poe2TradeSearch
             };
         }
 
+        // 캐시가 유효하면 바로 돌아온다. 동시에 호출돼도 한 번만 받는다 (백그라운드 스레드 전용).
         private void FetchNinjaPrices()
         {
-            string league = mConfigData?.Options?.League ?? RS.DefaultLeague;
-            string encodedLeague = Uri.EscapeDataString(league);
-            var newCache = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
-            double exaltedRate = 1.0;
-
-            foreach (string type in NinjaTypes)
+            lock (mNinjaFetchLock)
             {
-                try
+                string league = mConfigData?.Options?.League ?? RS.DefaultLeague;
+                bool sameLeague = mNinjaCacheLeague == league;
+                DateTime now = DateTime.Now;
+                if (sameLeague && mNinjaCache.Count > 0 && (now - mNinjaLastFetch).TotalMinutes <= NinjaCacheMinutes) return;
+                // 접속 장애 때 화폐를 복사할 때마다 기다리지 않도록, 실패 직후에는 잠시 재시도하지 않는다.
+                if (sameLeague && (now - mNinjaLastFailure).TotalSeconds < NinjaRetrySeconds) return;
+
+                if (!sameLeague)
                 {
-                    string url = "https://poe.ninja/poe2/api/economy/exchange/current/overview?league=" + encodedLeague + "&type=" + type;
-                    string json = SendHTTP(null, url, 10);
-                    if (json == null) continue;
+                    mNinjaCache = new Dictionary<string, double>();
+                    mNinjaCacheLeague = league;
+                }
 
-                    NinjaOverviewData data = Json.Deserialize<NinjaOverviewData>(json);
-                    if (data == null) continue;
+                const string baseUrl = "https://poe.ninja/poe2/api/economy/exchange/current/overview";
+                string encodedLeague = Uri.EscapeDataString(league);
+                // .NET Framework는 서버당 동시 연결이 기본 2개다.
+                ServicePointManager.FindServicePoint(new Uri(baseUrl)).ConnectionLimit = NinjaParallel;
 
+                var results = new System.Collections.Concurrent.ConcurrentBag<NinjaOverviewData>();
+                int failures = 0;
+                System.Threading.Tasks.Parallel.ForEach(
+                    NinjaTypes,
+                    new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = NinjaParallel },
+                    type =>
+                    {
+                        // 처음부터 전부 실패하면 접속 장애로 보고 나머지는 건너뛴다.
+                        if (results.IsEmpty && Volatile.Read(ref failures) >= NinjaParallel) return;
+                        try
+                        {
+                            string json = SendHTTP(null, baseUrl + "?league=" + encodedLeague + "&type=" + type, 5);
+                            NinjaOverviewData data = string.IsNullOrEmpty(json) ? null : Json.Deserialize<NinjaOverviewData>(json);
+                            if (data != null) { results.Add(data); return; }
+                        }
+                        catch (Exception ex) { System.Diagnostics.Debug.WriteLine("FetchNinjaPrices: " + ex.Message); }
+                        Interlocked.Increment(ref failures);
+                    });
+
+                // 일부 종류만 실패하면 그 종류는 같은 리그의 이전 시세를 유지한다.
+                var newCache = new Dictionary<string, double>(mNinjaCache, StringComparer.OrdinalIgnoreCase);
+                bool updated = false;
+                foreach (NinjaOverviewData data in results)
+                {
                     if (data.Core?.Rates != null && data.Core.Rates.Exalted > 0)
-                        exaltedRate = data.Core.Rates.Exalted;
-
+                        mNinjaExaltedRate = data.Core.Rates.Exalted;
                     if (data.Lines == null) continue;
                     foreach (var line in data.Lines)
                     {
-                        if (line.Id != null && line.PrimaryValue > 0)
-                            newCache[line.Id] = line.PrimaryValue;
+                        if (line.Id == null || line.PrimaryValue <= 0) continue;
+                        newCache[line.Id] = line.PrimaryValue;
+                        updated = true;
+                    }
+
+                    // 이름이 바뀐 아이템은 ninja의 id가 옛 이름으로 남고, 거래소 ID와 같은 새 이름은 detailsId에만 있다.
+                    // (예: 혈귀 실낱 id=crimson-leather, detailsId=sanguar-thread)
+                    if (data.Items == null) continue;
+                    foreach (NinjaItem item in data.Items)
+                    {
+                        if (item.Id == null || string.IsNullOrEmpty(item.DetailsId) || item.DetailsId == item.Id) continue;
+                        NinjaLine line = Array.Find(data.Lines, x => x.Id == item.Id);
+                        if (line != null && line.PrimaryValue > 0) newCache[item.DetailsId] = line.PrimaryValue;
                     }
                 }
-                catch (Exception ex) { System.Diagnostics.Debug.WriteLine("FetchNinjaPrices: " + ex.Message); }
-            }
 
-            if (newCache.Count > 0)
-            {
-                mNinjaCache = newCache;
-                mNinjaExaltedRate = exaltedRate > 0 ? exaltedRate : 1.0;
-                mNinjaLastFetch = DateTime.Now;
+                if (updated)
+                {
+                    mNinjaCache = newCache;
+                    mNinjaLastFetch = DateTime.Now;
+                }
+                else
+                {
+                    mNinjaLastFailure = DateTime.Now;
+                }
             }
         }
 
@@ -674,15 +723,13 @@ namespace Poe2TradeSearch
                     }
                 }
 
-                string logPath = System.IO.Path.ChangeExtension(System.Reflection.Assembly.GetExecutingAssembly().Location, ".log");
-                System.IO.File.AppendAllText(logPath, string.Format("[SENDHTTP] {0} STATUS:{1} URL:{2}\r\nERR:{3}\r\nBODY:{4}\r\n\r\n",
+                AppLog.Write(string.Format("[SENDHTTP] {0} STATUS:{1} URL:{2}\r\nERR:{3}\r\nBODY:{4}\r\n\r\n",
                     wex.GetType().Name, status, urlString, wex.Message, entity ?? "null"));
                 return null;
             }
             catch (Exception ex)
             {
-                string logPath = System.IO.Path.ChangeExtension(System.Reflection.Assembly.GetExecutingAssembly().Location, ".log");
-                System.IO.File.AppendAllText(logPath, string.Format("[SENDHTTP] {0} URL:{1}\r\nERR:{2}\r\nBODY:{3}\r\n\r\n", ex.GetType().Name, urlString, ex.Message, entity ?? "null"));
+                AppLog.Write(string.Format("[SENDHTTP] {0} URL:{1}\r\nERR:{2}\r\nBODY:{3}\r\n\r\n", ex.GetType().Name, urlString, ex.Message, entity ?? "null"));
                 return null;
             }
 
@@ -696,6 +743,9 @@ namespace Poe2TradeSearch
             try
             {
                 if (response == null) return;
+                // poe.ninja 등 다른 사이트의 제한이 거래소 검색까지 막지 않도록 거래소 응답만 반영한다.
+                string host = response.ResponseUri?.Host ?? "";
+                if (!host.EndsWith("kakaogames.com") && !host.EndsWith("pathofexile.com")) return;
                 bool is429 = (int)response.StatusCode == 429;
                 string policy = response.Headers["x-rate-limit-policy"];
                 string rule = response.Headers["x-rate-limit-ip"];
@@ -794,6 +844,41 @@ namespace Poe2TradeSearch
         }
     }
 
+    /// <summary>
+    /// exe 옆 .log 파일 기록. 여러 스레드가 동시에 쓰거나 파일이 잠겨 있어도 예외를 밖으로 내보내지 않는다.
+    /// (작업 스레드의 catch 안에서 로그 쓰기가 실패하면 앱 전체가 종료된다)
+    /// </summary>
+    internal static class AppLog
+    {
+        private static readonly object sLock = new object();
+
+        private static string LogPath =>
+            System.IO.Path.ChangeExtension(System.Reflection.Assembly.GetExecutingAssembly().Location, ".log");
+
+        internal static void Write(string text)
+        {
+            try
+            {
+                lock (sLock)
+                    System.IO.File.AppendAllText(LogPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + text);
+            }
+            catch { }
+        }
+
+        // 직전 실행의 로그를 .prev.log로 하나 보관한다. 그냥 지우면 비정상 종료 후 재실행 때 원인이 사라진다.
+        internal static void RotateOnStartup()
+        {
+            try
+            {
+                if (!System.IO.File.Exists(LogPath)) return;
+                string prevPath = System.IO.Path.ChangeExtension(LogPath, ".prev.log");
+                System.IO.File.Delete(prevPath);
+                System.IO.File.Move(LogPath, prevPath);
+            }
+            catch { }
+        }
+    }
+
     internal static class MouseHook
     {
         internal static event EventHandler MouseAction = delegate { };
@@ -807,20 +892,46 @@ namespace Poe2TradeSearch
         // Ctrl+휠 창고 탭 이동 on/off — 훅은 클릭 감지용으로 상시 동작하므로 휠 처리만 이 플래그로 게이트
         internal static bool CtrlWheelEnabled = false;
 
+        // 훅은 전용 스레드에서 돈다. UI 스레드에 걸면 파싱·네트워크 대기로 UI가 멈출 때 PC 전체의 마우스가 끊긴다.
+        // 따라서 MouseAction/GameClicked도 훅 스레드에서 발생한다 (구독 쪽에서 UI 스레드로 넘길 것).
+        private static System.Windows.Threading.Dispatcher _hookDispatcher = null;
+        private static Thread _hookThread = null;
+
         internal static void Start()
         {
-            if (_hookID != IntPtr.Zero) Stop();
-            _hookID = SetHook(_proc);
+            Stop();
+
+            using (var ready = new ManualResetEventSlim())
+            {
+                var thread = new Thread(() =>
+                {
+                    var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+                    IntPtr hookId = IntPtr.Zero;
+                    try { hookId = SetHook(_proc); }
+                    catch (Exception ex) { AppLog.Write("[MOUSEHOOK] " + ex.Message + "\r\n"); }
+                    _hookDispatcher = dispatcher;
+                    ready.Set();
+                    try { System.Windows.Threading.Dispatcher.Run(); } // 저수준 훅은 메시지 루프가 있어야 호출된다
+                    finally { if (hookId != IntPtr.Zero) Native.UnhookWindowsHookEx(hookId); }
+                });
+                thread.IsBackground = true;
+                thread.Priority = ThreadPriority.AboveNormal;
+                thread.Start();
+                _hookThread = thread;
+                ready.Wait();
+            }
         }
 
         internal static void Stop()
         {
-            try { Native.UnhookWindowsHookEx(_hookID); _hookID = IntPtr.Zero; }
-            catch { }
+            if (_hookDispatcher == null) return;
+            _hookDispatcher.BeginInvokeShutdown(System.Windows.Threading.DispatcherPriority.Send);
+            _hookThread.Join(200); // 새 훅과 겹쳐 같은 클릭이 두 번 처리되지 않게
+            _hookDispatcher = null;
+            _hookThread = null;
         }
 
         private static Native.LowLevelMouseProc _proc = HookCallback;
-        private static IntPtr _hookID = IntPtr.Zero;
 
         private static IntPtr SetHook(Native.LowLevelMouseProc proc)
         {
@@ -835,7 +946,7 @@ namespace Poe2TradeSearch
             {
                 if (CtrlWheelEnabled &&
                     (MouseMessages)wParam == MouseMessages.WM_MOUSEWHEEL &&
-                    (Native.GetKeyState(VK_CONTROL) & 0x100) != 0)
+                    (Native.GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) // GetKeyState는 키 입력을 받지 않는 훅 스레드에서 갱신되지 않는다
                 {
                     if (Native.GetForegroundWindow().Equals(Native.FindWindow(RS.PoeClass, RS.PoeCaption)))
                     {
@@ -859,7 +970,11 @@ namespace Poe2TradeSearch
                         {
                             var hookStruct = (MSLLHOOKSTRUCT)System.Runtime.InteropServices.Marshal.PtrToStructure(lParam, typeof(MSLLHOOKSTRUCT));
                             IntPtr root = Native.GetAncestor(Native.WindowFromPoint(hookStruct.pt), GA_ROOT);
-                            if (root != OwnerHwnd)
+                            // 드롭다운 목록·툴팁은 시세 창과 별개의 최상위 창이라 hwnd 비교만으로는 게임 클릭으로 오인한다.
+                            // 우리 창은 모두 같은 UI 스레드에서 만들어지므로 스레드로 구분한다.
+                            bool isOwnWindow = Native.GetWindowThreadProcessId(root, IntPtr.Zero)
+                                               == Native.GetWindowThreadProcessId(OwnerHwnd, IntPtr.Zero);
+                            if (!isOwnWindow)
                                 GameClicked(null, EventArgs.Empty);
                         }
                         catch { }
@@ -867,7 +982,7 @@ namespace Poe2TradeSearch
                 }
                 WinMain.mMouseHookCallbackTime = DateTime.Now;
             }
-            return Native.CallNextHookEx(_hookID, nCode, wParam, lParam);
+            return Native.CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
         }
 
         private const int VK_CONTROL = 0x11;

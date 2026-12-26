@@ -129,8 +129,8 @@ namespace Poe2TradeSearch
                     string krJson = Json.Serialize<PoeData>(krData);
                     string enJson = Json.Serialize<PoeData>(enData);
 
-                    File.WriteAllText(path + prefix + "KO.txt", krJson, Encoding.UTF8);
-                    File.WriteAllText(path + prefix + "EN.txt", enJson, Encoding.UTF8);
+                    SafeFile.WriteAllText(path + prefix + "KO.txt", krJson);
+                    SafeFile.WriteAllText(path + prefix + "EN.txt", enJson);
 
                     success = true;
                 }

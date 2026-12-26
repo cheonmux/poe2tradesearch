@@ -136,7 +136,7 @@ namespace Poe2TradeSearch
                         new ConfigShortcut { Keycode = 113, Ctrl = false, Value = "{ENTER}/hideout{ENTER}" },
                         new ConfigShortcut { Keycode = 116, Ctrl = false, Value = "{ENTER}/remaining{ENTER}" }
                     },
-                    Version = new string[] { "0.5.11", "0.5.11.0" }
+                    Version = new string[] { "0.5.20", "0.5.20.0" }
                 };
             }
         }
@@ -790,6 +790,9 @@ namespace Poe2TradeSearch
         [DataMember(Name = "lines")]
         internal NinjaLine[] Lines = null;
 
+        [DataMember(Name = "items")]
+        internal NinjaItem[] Items = null;
+
         [DataMember(Name = "core")]
         internal NinjaCore Core = null;
     }
@@ -816,6 +819,16 @@ namespace Poe2TradeSearch
 
         [DataMember(Name = "primaryValue")]
         internal double PrimaryValue = 0.0;
+    }
+
+    [DataContract]
+    internal class NinjaItem
+    {
+        [DataMember(Name = "id")]
+        internal string Id = null;
+
+        [DataMember(Name = "detailsId")]
+        internal string DetailsId = null;
     }
 
     public class FilterEntrie

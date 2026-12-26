@@ -43,7 +43,56 @@ namespace Poe2TradeSearch
             { "몬스터 효율", "map_magic_monsters" }, { "Monster Effectiveness", "map_magic_monsters" },
             { "몬스터 희귀도", "map_rare_monsters" }, { "Monster Rarity", "map_rare_monsters" }
         };
+        // 클립보드 "아이템 종류"(공백 제거) → 거래소 category. "아이템 유형으로 검색"에서 사용.
+        // 게임은 "양손 검", 거래소 필터는 "양손검"처럼 띄어쓰기가 달라 공백을 빼고 비교한다.
+        internal static Dictionary<string, string> lItemClass = new Dictionary<string, string>()
+        {
+            { "클로", "weapon.claw" }, { "Claws", "weapon.claw" },
+            { "단검", "weapon.dagger" }, { "Daggers", "weapon.dagger" },
+            { "한손검", "weapon.onesword" }, { "OneHandSwords", "weapon.onesword" },
+            { "한손도끼", "weapon.oneaxe" }, { "OneHandAxes", "weapon.oneaxe" },
+            { "한손철퇴", "weapon.onemace" }, { "OneHandMaces", "weapon.onemace" },
+            { "창", "weapon.spear" }, { "Spears", "weapon.spear" },
+            { "도리깨", "weapon.flail" }, { "Flails", "weapon.flail" },
+            { "양손검", "weapon.twosword" }, { "TwoHandSwords", "weapon.twosword" },
+            { "양손도끼", "weapon.twoaxe" }, { "TwoHandAxes", "weapon.twoaxe" },
+            { "양손철퇴", "weapon.twomace" }, { "TwoHandMaces", "weapon.twomace" },
+            { "육척봉", "weapon.warstaff" }, { "Quarterstaves", "weapon.warstaff" },
+            { "부적", "weapon.talisman" }, { "Talismans", "weapon.talisman" },
+            { "활", "weapon.bow" }, { "Bows", "weapon.bow" },
+            { "석궁", "weapon.crossbow" }, { "Crossbows", "weapon.crossbow" },
+            { "마법봉", "weapon.wand" }, { "Wands", "weapon.wand" },
+            { "셉터", "weapon.sceptre" }, { "Sceptres", "weapon.sceptre" },
+            { "지팡이", "weapon.staff" }, { "Staves", "weapon.staff" },
+            { "낚싯대", "weapon.rod" }, { "FishingRods", "weapon.rod" },
+            { "덫", "weapon.trap" }, { "Traps", "weapon.trap" },
+            { "투구", "armour.helmet" }, { "Helmets", "armour.helmet" },
+            { "갑옷", "armour.chest" }, { "BodyArmours", "armour.chest" },
+            { "장갑", "armour.gloves" }, { "Gloves", "armour.gloves" },
+            { "장화", "armour.boots" }, { "Boots", "armour.boots" },
+            { "화살통", "armour.quiver" }, { "Quivers", "armour.quiver" },
+            { "방패", "armour.shield" }, { "Shields", "armour.shield" },
+            { "거대방패", "armour.towershield" }, { "TowerShields", "armour.towershield" },
+            { "타지", "armour.targe" }, { "Targes", "armour.targe" },
+            { "문양방패", "armour.crestshield" }, { "CrestShields", "armour.crestshield" },
+            { "집중구", "armour.focus" }, { "Foci", "armour.focus" },
+            { "버클러", "armour.buckler" }, { "Bucklers", "armour.buckler" },
+            { "목걸이", "accessory.amulet" }, { "Amulets", "accessory.amulet" },
+            { "허리띠", "accessory.belt" }, { "Belts", "accessory.belt" },
+            { "반지", "accessory.ring" }, { "Rings", "accessory.ring" }
+        };
         internal static Dictionary<string, bool> lDefaultPosition = new Dictionary<string, bool>();
+
+        /// <summary>
+        /// 게임 문구는 같은데 서판 종류·희귀도에 따라 거래소 ID가 갈리는 옵션 쌍. 검색할 때 "둘 중 하나"로 묶는다.
+        /// 숫자만 다른 옵션을 자동으로 묶으면 안 된다: "추가 균열 1개"와 "추가 균열 3개"는 서로 다른 옵션이다.
+        /// </summary>
+        internal static readonly Dictionary<string, string> lLinkedStat = new Dictionary<string, string>()
+        {
+            { "stat_3490187949", "stat_1070816711" }, { "stat_1070816711", "stat_3490187949" }, // 지도에 심연 #개 / 1개 추가 등장
+            { "stat_3240183538", "stat_3040603554" }, { "stat_3040603554", "stat_3240183538" }, // 지도에 금고 #개 / 1개 추가 등장
+            { "stat_358129101", "stat_775597083" }, { "stat_775597083", "stat_358129101" }      // 지도에 아즈메리 혼백 #개 / 1개 추가 등장
+        };
 
         internal static Dictionary<string, bool> lDisable = new Dictionary<string, bool>()
         {
@@ -74,6 +123,33 @@ namespace Poe2TradeSearch
             { "stat_4080418644", "pseudo_total_strength" }, { "stat_3261801346", "pseudo_total_dexterity" }, { "stat_328541901", "pseudo_total_intelligence" },
             { "stat_2250533757", "pseudo_increased_movement_speed" }
         };
+    }
+
+    /// <summary>
+    /// 저장 도중 앱이나 PC가 꺼져도 기존 파일이 깨지지 않도록, 임시 파일에 다 쓴 뒤 교체한다.
+    /// </summary>
+    internal static class SafeFile
+    {
+        private static readonly object sLock = new object();
+
+        internal static void WriteAllText(string path, string text)
+        {
+            lock (sLock)
+            {
+                string tempPath = path + ".tmp";
+                byte[] bom = System.Text.Encoding.UTF8.GetPreamble();
+                byte[] body = System.Text.Encoding.UTF8.GetBytes(text);
+                using (FileStream fs = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
+                {
+                    fs.Write(bom, 0, bom.Length);
+                    fs.Write(body, 0, body.Length);
+                    fs.Flush(true); // 교체 전에 디스크까지 기록
+                }
+
+                if (File.Exists(path)) File.Replace(tempPath, path, null);
+                else File.Move(tempPath, path);
+            }
+        }
     }
 
     public partial class WinMain : Window
@@ -121,12 +197,30 @@ namespace Poe2TradeSearch
             try
             {
                 string json = Json.Serialize<ConfigData>(mConfigData);
-                System.IO.File.WriteAllText(configPath + "Config.txt", json, System.Text.Encoding.UTF8);
+                SafeFile.WriteAllText(configPath + "Config.txt", json);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(Application.Current.MainWindow, ex.Message, "설정 저장 실패");
             }
+        }
+
+        // 설정 파일이 깨졌으면 원본을 Config.bad.txt로 남기고 기본 설정으로 시작한다 (예전엔 켤 때마다 종료됐다).
+        private ConfigData DeserializeConfig(string json, string configPath)
+        {
+            try
+            {
+                ConfigData config = Json.Deserialize<ConfigData>(json);
+                if (config != null) return config;
+            }
+            catch (Exception ex) { AppLog.Write("[CONFIG] " + ex.Message + "\r\n"); }
+
+            try { SafeFile.WriteAllText(configPath + "Config.bad.txt", json); }
+            catch (Exception ex) { AppLog.Write("[CONFIG] 백업 실패: " + ex.Message + "\r\n"); }
+
+            MessageBox.Show(Application.Current.MainWindow,
+                "설정 파일이 손상되어 기본 설정으로 시작합니다.\n기존 파일은 Config.bad.txt로 보관했습니다.\n\n" + configPath, "설정 복구");
+            return ConfigData.CreateDefault();
         }
 
         private bool Setting()
@@ -168,7 +262,7 @@ namespace Poe2TradeSearch
                     {
                         fs = null;
                         string json = reader.ReadToEnd();
-                        mConfigData = Json.Deserialize<ConfigData>(json);
+                        mConfigData = DeserializeConfig(json, configPath);
                     }
                 }
 
@@ -215,97 +309,53 @@ namespace Poe2TradeSearch
 #else
             string path = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) + "\\data\\";
 #endif
-            FileStream fs = null;
-            string s = "";
+            outString = "";
             try
             {
-                string[] required = { "FiltersKO", "FiltersEN", "ItemsKO", "ItemsEN", "StaticKO", "StaticEN" };
-                bool needDownload = false;
-                foreach (string item in required)
-                    if (!File.Exists(path + item + ".txt")) { needDownload = true; break; }
-
-                if (needDownload)
-                {
-                    if (!FilterDataUpdate(path) || !ItemDataUpdate(path) || !StaticDataUpdate(path))
-                    {
-                        s = "생성 실패";
-                        throw new UnauthorizedAccessException("failed to create database");
-                    }
-                }
-
-                s = "FiltersKO.txt";
-                fs = new FileStream(path + s, FileMode.Open);
-                using (StreamReader reader = new StreamReader(fs))
-                {
-                    fs = null;
-                    string json = reader.ReadToEnd();
-                    mFilterData[0] = Json.Deserialize<PoeData>(json);
-                    BuildFilterIndex(0);
-                }
-
-                s = "FiltersEN.txt";
-                fs = new FileStream(path + s, FileMode.Open);
-                using (StreamReader reader = new StreamReader(fs))
-                {
-                    fs = null;
-                    string json = reader.ReadToEnd();
-                    mFilterData[1] = Json.Deserialize<PoeData>(json);
-                    BuildFilterIndex(1);
-                }
-
-                s = "ItemsKO.txt";
-                fs = new FileStream(path + s, FileMode.Open);
-                using (StreamReader reader = new StreamReader(fs))
-                {
-                    fs = null;
-                    string json = reader.ReadToEnd();
-                    mItemsData[0] = Json.Deserialize<PoeData>(json);
-                }
-
-                s = "ItemsEN.txt";
-                fs = new FileStream(path + s, FileMode.Open);
-                using (StreamReader reader = new StreamReader(fs))
-                {
-                    fs = null;
-                    string json = reader.ReadToEnd();
-                    mItemsData[1] = Json.Deserialize<PoeData>(json);
-                }
-
-                s = "StaticKO.txt";
-                fs = new FileStream(path + s, FileMode.Open);
-                using (StreamReader reader = new StreamReader(fs))
-                {
-                    fs = null;
-                    string json = reader.ReadToEnd();
-                    mStaticData[0] = Json.Deserialize<PoeData>(json);
-                }
-
-                s = "StaticEN.txt";
-                fs = new FileStream(path + s, FileMode.Open);
-                using (StreamReader reader = new StreamReader(fs))
-                {
-                    fs = null;
-                    string json = reader.ReadToEnd();
-                    mStaticData[1] = Json.Deserialize<PoeData>(json);
-                }
+                mFilterData = LoadDataPair(path, "Filters", FilterDataUpdate);
+                mItemsData = LoadDataPair(path, "Items", ItemDataUpdate);
+                mStaticData = LoadDataPair(path, "Static", StaticDataUpdate);
+                BuildFilterIndex(0);
+                BuildFilterIndex(1);
             }
             catch (Exception ex)
             {
-                outString = s;
+                outString = ex.Message;
+                AppLog.Write("[LOADDATA] " + ex + "\r\n");
                 MessageBox.Show(Application.Current.MainWindow, ex.Message, "에러");
                 return false;
             }
-            finally
-            {
-                if (fs != null) fs.Dispose();
-            }
-
-            outString = s;
             return true;
         }
 
-        // 숫자(정수/소수)를 #로 치환. 매칭 로직 곳곳에서 쓰는 것과 동일한 패턴.
-        private static readonly Regex sNumToHash = new Regex(@"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+", RegexOptions.Compiled);
+        // 파일이 없거나 깨져 있으면 거래소에서 새로 받아 읽는다.
+        private PoeData[] LoadDataPair(string path, string prefix, Func<string, bool> download)
+        {
+            PoeData[] data = TryReadDataPair(path, prefix);
+            if (data == null && download(path)) data = TryReadDataPair(path, prefix);
+            if (data == null)
+                throw new InvalidDataException("거래소 데이터(" + prefix + ")를 준비하지 못했습니다.\n네트워크 연결과 data 폴더의 쓰기 권한을 확인해주세요.");
+            return data;
+        }
+
+        private PoeData[] TryReadDataPair(string path, string prefix)
+        {
+            if (!File.Exists(path + prefix + "KO.txt") || !File.Exists(path + prefix + "EN.txt")) return null;
+            try
+            {
+                PoeData[] data = ReadDataPair(path, prefix);
+                return Array.TrueForAll(data, x => x?.Result != null && x.Result.Length > 0) ? data : null;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("[LOADDATA] " + prefix + " 읽기 실패: " + ex.Message + "\r\n");
+                return null;
+            }
+        }
+
+        // 숫자(정수/소수)를 부호까지 #로 치환. 거래소 문구의 "+#"도 #로 맞춘다:
+        // 게임 문구 "+38%"는 "#%"가 되므로, 그대로 두면 "+#%"로 색인된 옵션을 찾지 못한다.
+        private static readonly Regex sNumToHash = new Regex(@"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+|[+-]#", RegexOptions.Compiled);
         // 문자열 끝의 (접미) 1개 제거. rgx가 끝 (…)를 선택 허용하므로 색인 키에서 벗겨 후보를 넓게 잡는다.
         private static readonly Regex sTrailParen = new Regex(@"\([^()]+\)$", RegexOptions.Compiled);
         // input 정규화와 동일: (en)태그, (범위), 빈/텍스트괄호 제거. (Methods.cs 매칭부와 반드시 일치시킬 것)

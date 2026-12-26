@@ -129,9 +129,9 @@ namespace Poe2TradeSearch
         /// <summary>
         /// 베이스명 → 카테고리. Parser.txt는 고정 목록이라 신규 베이스(예: 시간 셉터)가 빠져 있으므로,
         /// 없으면 자동 갱신되는 거래소 아이템 목록에서 찾는다.
-        /// 장비만 대상: 젬/화폐/지도는 카테고리 유무로 다른 처리 경로를 타므로 기존 동작을 유지한다.
+        /// 장비 외에는 희귀도가 화폐/젬일 때만 해당 목록을 본다. 지도류는 카테고리 유무로 다른 처리 경로를 타므로 제외한다.
         /// </summary>
-        private ParserDictionary FindCategory(string baseName, byte z)
+        private ParserDictionary FindCategory(string baseName, byte z, string rarityId)
         {
             if (string.IsNullOrEmpty(baseName)) return null;
 
@@ -143,12 +143,280 @@ namespace Poe2TradeSearch
 
             foreach (DataResult group in groups)
             {
-                if (group.Id != "weapon" && group.Id != "armour" && group.Id != "accessory") continue;
+                bool isEquipment = group.Id == "weapon" || group.Id == "armour" || group.Id == "accessory";
+                bool isCurrencyOrGem = (group.Id == "currency" || group.Id == "gem") && group.Id == rarityId;
+                if (!isEquipment && !isCurrencyOrGem) continue;
                 if (group.Entries != null && Array.Exists(group.Entries, x => x.Type == baseName))
                     return new ParserDictionary { Id = group.Id, Key = group.Id, Text = new string[] { baseName, baseName } };
             }
             return null;
         }
+
+        // 한/영 아이템 목록의 위치 대응표 (KO 위치 → EN 위치, 모르면 -1). 목록이 갱신되면 다시 만든다.
+        private readonly Dictionary<string, int[]> mItemIndexMaps = new Dictionary<string, int[]>();
+        private PoeData[] mItemIndexMapSource = null;
+
+        /// <summary>
+        /// 아이템 목록 위치를 반대 언어 목록의 위치로 바꾼다. 대응을 확신할 수 없으면 -1.
+        /// </summary>
+        private int ToOtherLangIndex(int cateIdx, int itemIdx, byte z)
+        {
+            if (cateIdx < 0 || itemIdx < 0) return -1;
+
+            if (!ReferenceEquals(mItemIndexMapSource, mItemsData))
+            {
+                mItemIndexMaps.Clear();
+                mItemIndexMapSource = mItemsData;
+            }
+
+            string groupId = mItemsData[z].Result[cateIdx].Id;
+            int[] map;
+            if (!mItemIndexMaps.TryGetValue(groupId, out map))
+            {
+                DataResult ko = Array.Find(mItemsData[0].Result, x => x.Id == groupId);
+                DataResult en = Array.Find(mItemsData[1].Result, x => x.Id == groupId);
+                map = BuildItemIndexMap(ko?.Entries, en?.Entries);
+                mItemIndexMaps[groupId] = map;
+            }
+
+            if (z == 0) return itemIdx < map.Length ? map[itemIdx] : -1;
+            return Array.IndexOf(map, itemIdx);
+        }
+
+        /// <summary>
+        /// 영문은 다르지만 한글 번역이 같은 베이스(예: Tense/Taut Crossbow)는 한국 목록에서 하나로 합쳐져 뒤쪽 위치가 밀린다.
+        /// 고유 아이템의 베이스와 화폐 ID로 확실한 짝(기준점)을 잡고, 그 사이는 밀린 양으로 채운다.
+        /// </summary>
+        private int[] BuildItemIndexMap(DataEntrie[] ko, DataEntrie[] en)
+        {
+            if (ko == null || en == null) return new int[0];
+
+            int[] map = new int[ko.Length];
+            for (int i = 0; i < map.Length; i++) map[i] = ko.Length == en.Length ? i : -1;
+            if (ko.Length == en.Length) return map;
+
+            List<int> koBase = new List<int>(), koUnique = new List<int>(), enBase = new List<int>(), enUnique = new List<int>();
+            for (int i = 0; i < ko.Length; i++) (string.IsNullOrEmpty(ko[i].Name) ? koBase : koUnique).Add(i);
+            for (int i = 0; i < en.Length; i++) (string.IsNullOrEmpty(en[i].Name) ? enBase : enUnique).Add(i);
+
+            Dictionary<string, string> pairs = new Dictionary<string, string>(); // KO 베이스명 → EN 베이스명
+            if (koUnique.Count == enUnique.Count)
+            {
+                for (int i = 0; i < koUnique.Count; i++)
+                {
+                    map[koUnique[i]] = enUnique[i];
+                    pairs[ko[koUnique[i]].Type ?? ""] = en[enUnique[i]].Type ?? "";
+                }
+            }
+
+            if (mStaticData[0]?.Result != null && mStaticData[1]?.Result != null)
+            {
+                Dictionary<string, string> enTextById = new Dictionary<string, string>();
+                foreach (DataResult group in mStaticData[1].Result)
+                    foreach (DataEntrie entry in group.Entries ?? new DataEntrie[0])
+                        if (!string.IsNullOrEmpty(entry.Id)) enTextById[entry.Id] = entry.Text ?? "";
+                foreach (DataResult group in mStaticData[0].Result)
+                    foreach (DataEntrie entry in group.Entries ?? new DataEntrie[0])
+                    {
+                        string enText;
+                        if (!string.IsNullOrEmpty(entry.Id) && !string.IsNullOrEmpty(entry.Text) && !pairs.ContainsKey(entry.Text)
+                            && enTextById.TryGetValue(entry.Id, out enText)) pairs[entry.Text] = enText;
+                    }
+            }
+
+            Dictionary<string, int> enPos = new Dictionary<string, int>();
+            for (int i = 0; i < enBase.Count; i++) enPos[en[enBase[i]].Type ?? ""] = i;
+
+            int prev = -1, prevOffset = 0;
+            for (int i = 0; i <= koBase.Count; i++)
+            {
+                int offset;
+                if (i == koBase.Count)
+                {
+                    offset = enBase.Count - koBase.Count;
+                }
+                else
+                {
+                    string enType;
+                    int pos;
+                    if (!pairs.TryGetValue(ko[koBase[i]].Type ?? "", out enType) || !enPos.TryGetValue(enType, out pos)) continue;
+                    offset = pos - i;
+                    map[koBase[i]] = enBase[pos];
+                }
+                FillBetweenAnchors(map, ko, en, koBase, enBase, prev + 1, i, prevOffset, offset);
+                prev = i;
+                prevOffset = offset;
+            }
+
+            return map;
+        }
+
+        // 기준점 사이 [from, to) 채우기. 양 끝의 밀린 양이 같으면 그대로, 1칸 차이면 이름 형태가 가장 잘 맞는 경계를 찾는다.
+        // 경계 후보가 여럿이라 갈리는 항목은 엉뚱한 아이템으로 검색되지 않도록 -1로 둔다.
+        private static void FillBetweenAnchors(int[] map, DataEntrie[] ko, DataEntrie[] en, List<int> koBase, List<int> enBase, int from, int to, int offset1, int offset2)
+        {
+            if (offset1 == offset2)
+            {
+                for (int i = from; i < to; i++)
+                    if (i + offset1 >= 0 && i + offset1 < enBase.Count) map[koBase[i]] = enBase[i + offset1];
+                return;
+            }
+            if (offset2 - offset1 != 1) return;
+
+            Func<int, int, int> mismatch = (i, offset) =>
+                i + offset < 0 || i + offset >= enBase.Count
+                || BaseNameShape(ko[koBase[i]].Type) != BaseNameShape(en[enBase[i + offset]].Type) ? 1 : 0;
+
+            int cost = 0;
+            for (int i = from; i < to; i++) cost += mismatch(i, offset2);
+
+            // cut 앞은 offset1, cut부터는 offset2
+            int best = cost, firstCut = from, lastCut = from;
+            for (int cut = from + 1; cut <= to; cut++)
+            {
+                cost += mismatch(cut - 1, offset1) - mismatch(cut - 1, offset2);
+                if (cost < best) { best = cost; firstCut = cut; lastCut = cut; }
+                else if (cost == best) lastCut = cut;
+            }
+
+            for (int i = from; i < firstCut; i++) map[koBase[i]] = enBase[i + offset1];
+            for (int i = lastCut; i < to; i++) map[koBase[i]] = enBase[i + offset2];
+        }
+
+        // 언어와 무관하게 비교할 수 있는 이름의 형태: 룬벼림/룬숙련 접두, 끝의 로마 숫자(젬 단계).
+        private static string BaseNameShape(string type)
+        {
+            string name = type ?? "";
+            if (name.StartsWith("룬벼림 ") || name.StartsWith("Runeforged ")) return "forged";
+            if (name.StartsWith("룬숙련 ") || name.StartsWith("Runemastered ")) return "mastered";
+            return Regex.Match(name, @" (I{1,3}|IV|V)$").Value;
+        }
+
+        // "최저값"에서 "정확히"로 바꿀 때 실제 수치를 되찾기 위한 원문
+        private string mLastItemText = "";
+        private bool mParsedWithMinTier = false;
+
+        // "정확히"를 끌 때 되돌릴 행별 원래 상태
+        private sealed class ExactRowState
+        {
+            internal string Max;
+            internal int TypeIndex;      // 바꾸기 전 옵션 종류
+            internal int ExactTypeIndex; // "정확히"가 고른 종류. 그 뒤 사용자가 바꿨으면 되돌리지 않는다.
+            internal bool? TotalResistance;
+            internal string ExactMax;    // 자동으로 채운 최대값. 칸의 값이 이와 다르면 사용자가 고친 것이다.
+        }
+        private readonly ExactRowState[] mExactRows = new ExactRowState[10];
+        private bool mExactUpdating = false; // 코드가 ckExact를 바꾸는 중 (토글 처리 생략)
+        private bool mSkipAutoSearch = false; // 다시 파싱만 하고 검색은 하지 않는다
+
+        private void SetExactChecked(bool value)
+        {
+            mExactUpdating = true;
+            try { ckExact.IsChecked = value; }
+            finally { mExactUpdating = false; }
+        }
+
+        // DPS 최솟값은 내림한 값이라 최댓값을 1 올려야 자기 자신이 포함된다.
+        // 유사(pseudo)는 다른 옵션까지 더한 총합이라 이 줄의 수치로 상한을 두지 않는다.
+        private string GetExactMax(ComboBox cbOpt, string minText)
+        {
+            string id = (cbOpt.SelectedItem as FilterEntrie)?.ID ?? "";
+            if (minText == "" || id.StartsWith("pseudo.")) return "";
+            return id.StartsWith("equip.") ? (StrToDouble(minText) + 1).ToString() : minText;
+        }
+
+        // "정확히"가 켜진 동안 최소값이나 옵션 종류를 바꾸면 최대값도 맞춘다. 직접 고친 최대값은 그대로 둔다.
+        private void AttachExactRowHandlers()
+        {
+            for (int i = 0; i < mExactRows.Length; i++)
+            {
+                int row = i;
+                ComboBox cbOpt = (ComboBox)this.FindName("cbOpt" + i);
+                TextBox tbMin = (TextBox)this.FindName("tbOpt" + i + "_0");
+                TextBox tbMax = (TextBox)this.FindName("tbOpt" + i + "_1");
+
+                Action sync = () =>
+                {
+                    ExactRowState state = mExactRows[row];
+                    if (state == null || tbMax.Text != state.ExactMax) return;
+                    tbMax.Text = state.ExactMax = GetExactMax(cbOpt, tbMin.Text.Trim());
+                };
+                tbMin.TextChanged += (s, e) => sync();
+                cbOpt.SelectionChanged += (s, e) => sync();
+            }
+        }
+
+        /// <summary>
+        /// 옵션 행의 최대값을 최소값과 같게 채우거나(on) 원래대로 되돌린다(off).
+        /// </summary>
+        private void ApplyExactRows(bool on)
+        {
+            for (int i = 0; i < mExactRows.Length; i++)
+            {
+                ComboBox cbOpt = (ComboBox)this.FindName("cbOpt" + i);
+                TextBox tbMax = (TextBox)this.FindName("tbOpt" + i + "_1");
+                CheckBox ckTotalRes = (CheckBox)this.FindName("tbOpt" + i + "_3");
+
+                if (!on)
+                {
+                    ExactRowState saved = mExactRows[i];
+                    mExactRows[i] = null;
+                    if (saved == null) continue;
+                    tbMax.Text = saved.Max;
+                    if (cbOpt.SelectedIndex == saved.ExactTypeIndex && saved.TypeIndex < cbOpt.Items.Count) cbOpt.SelectedIndex = saved.TypeIndex;
+                    ckTotalRes.IsChecked = saved.TotalResistance;
+                    continue;
+                }
+
+                string minText = ((TextBox)this.FindName("tbOpt" + i + "_0")).Text.Trim();
+                if (mExactRows[i] != null || cbOpt.SelectedIndex < 0 || minText == "") continue;
+
+                ExactRowState state = new ExactRowState { Max = tbMax.Text, TypeIndex = cbOpt.SelectedIndex, TotalResistance = ckTotalRes.IsChecked };
+
+                // 유사(pseudo)와 저항 합산은 고정·증강 옵션까지 더한 총합이라 이 줄의 수치와 다를 수 있다 → 실제 옵션으로 검색.
+                ckTotalRes.IsChecked = false;
+                if (((FilterEntrie)cbOpt.SelectedItem).ID.StartsWith("pseudo."))
+                {
+                    int real = -1;
+                    for (int n = 0; n < cbOpt.Items.Count; n++)
+                    {
+                        string id = ((FilterEntrie)cbOpt.Items[n]).ID;
+                        if (id.StartsWith("explicit.")) { real = n; break; }
+                        if (real == -1 && !id.StartsWith("pseudo.")) real = n;
+                    }
+                    if (real > -1) cbOpt.SelectedIndex = real;
+                }
+                state.ExactTypeIndex = cbOpt.SelectedIndex;
+                mExactRows[i] = state;
+                tbMax.Text = state.ExactMax = GetExactMax(cbOpt, minText);
+            }
+        }
+
+        /// <summary>
+        /// 같은 stat이 여러 줄이면(예: 정확도 218 + 60) 거래소에는 합계(278)로 저장된다.
+        /// 정확히 검색에서는 체크하지 않은 줄까지 더해 한 조건으로 만든다.
+        /// </summary>
+        private static void MergeSameStats(List<Itemfilter> filters)
+        {
+            for (int i = 0; i < filters.Count; i++)
+            {
+                Itemfilter target = filters[i];
+                if (target.disabled || target.min == 99999) continue;
+
+                for (int j = 0; j < filters.Count; j++)
+                {
+                    Itemfilter other = filters[j];
+                    if (i == j || other.id != target.id || other.min == 99999) continue;
+                    target.min += other.min;
+                    if (target.max != 99999) target.max = other.max == 99999 ? 99999 : target.max + other.max;
+                    other.disabled = true;
+                    other.min = other.max = 99999; // 다시 더해지지 않게
+                }
+            }
+        }
+
+        // 현재 아이템의 거래소 세부 종류(예: "weapon.twosword"). 유형 검색을 쓸 수 없으면 "".
+        private string mItemTypeOption = "";
 
         private void ItemTextParser(string itemText, bool isWinShow = true)
         {
@@ -168,7 +436,13 @@ namespace Poe2TradeSearch
                     byte z = (byte)(asData[0].IndexOf(PS.Category.Text[0] + ": ") == 0 ? 0 : 1);
                     // 서버는 항상 한국(0) 고정
 
+                    // 새 아이템은 항상 평소 조건으로 시작한다 (켜 둔 채 잊으면 매물이 없는 것으로 오해하기 쉽다).
+                    // ResetControls가 칸을 비우기 전에 행 상태부터 지운다.
+                    Array.Clear(mExactRows, 0, mExactRows.Length);
+                    SetExactChecked(false);
                     ResetControls();
+                    mLastItemText = itemText;
+                    mParsedWithMinTier = ckMinTier.IsChecked == true;
                     mItemBaseName = new ItemBaseName();
                     mItemBaseName.LangType = z;
 
@@ -191,7 +465,7 @@ namespace Poe2TradeSearch
                     ParserDictionary rarity = Array.Find(PS.Rarity.Entries, x => x.Text[z] == item_rarity);
                     string rarity_id = rarity != null ? rarity.Id : "";
 
-                    ParserDictionary category = FindCategory(item_type, z) ?? FindCategory(item_name, z);
+                    ParserDictionary category = FindCategory(item_type, z, rarity_id) ?? FindCategory(item_name, z, rarity_id);
 
                     // 마법(magic) 아이템은 이름이 "접두 + 베이스 + 접미"라 풀네임으론 category 매칭 실패.
                     // 일반(normal)도 "특출난" 등 품질 접두가 붙어 풀네임 매칭 실패할 수 있음.
@@ -203,7 +477,7 @@ namespace Poe2TradeSearch
                         for (int i = 0; i < toks.Length && category == null; i++)
                         {
                             string cand = string.Join(" ", toks, i, toks.Length - i);
-                            category = FindCategory(cand, z);
+                            category = FindCategory(cand, z, rarity_id);
                         }
                     }
 
@@ -379,7 +653,9 @@ namespace Poe2TradeSearch
 
                                     // "감소"/"감폭"으로 끝나는 mod는 거래소에 "증가"/"증폭"(음수)으로만 존재 → 바꾸고 값 음수화.
                                     bool wasDecrease = false;
-                                    string optMatch = optLine;
+                                    // 거래소 문구에는 마릿수가 없다("처음으로 발굴되는 룬 몬스터가 희귀 몬스터") → 숫자를 떼고 맞춘다.
+                                    string optMatch = Regex.Replace(optLine,
+                                        @"(처음으로 발굴되는 룬 몬스터)\s*[0-9]+(?:\([0-9]+-[0-9]+\))?마리가", "$1가");
                                     if (Regex.IsMatch(optMatch, @"감소$"))
                                     {
                                         wasDecrease = true;
@@ -434,6 +710,12 @@ namespace Poe2TradeSearch
                                             });
 
                                             MatchCollection matches1 = Regex.Matches(valLine, @"[-]?[0-9]+\.[0-9]+|[-]?[0-9]+");
+
+                                            // 고정 숫자만 다른 옵션("민첩 10당"과 "민첩 20당")은 후보에 함께 들어온다.
+                                            // 고정 숫자까지 같은 후보가 있으면 그것만 남긴다. 없으면 기존처럼 첫 후보를 쓴다.
+                                            DataEntrie[] sameNumbers = Array.FindAll(entries, e => HasSameFixedNumbers(e.Text, matches1));
+                                            if (sameNumbers.Length > 0) entries = sameNumbers;
+
                                             foreach (DataEntrie entrie in entries)
                                             {
                                                 int idxMin = 0, idxMax = 0;
@@ -782,11 +1064,14 @@ namespace Poe2TradeSearch
                     }
 
 
+                    // 한/영 목록은 길이가 다를 수 있어 같은 위치가 같은 아이템이 아니다. 짝을 모르면 원래 이름을 그대로 쓴다.
+                    int other_idx = ToOtherLangIndex(cate_idx, item_idx, z);
+
                     mItemBaseName.Ids = cate_ids;
-                    mItemBaseName.NameEN = z == 1 || cate_idx == -1 || item_idx == -1 || rarity_id != "unique" ? item_name : mItemsData[1].Result[cate_idx].Entries[item_idx].Name;
-                    mItemBaseName.NameKR = z == 0 || cate_idx == -1 || item_idx == -1 || rarity_id != "unique" ? item_name : mItemsData[0].Result[cate_idx].Entries[item_idx].Name;
-                    mItemBaseName.TypeEN = z == 1 || cate_idx == -1 || item_idx == -1 ? item_type : mItemsData[1].Result[cate_idx].Entries[item_idx].Type;
-                    mItemBaseName.TypeKR = z == 0 || cate_idx == -1 || item_idx == -1 ? item_type : mItemsData[0].Result[cate_idx].Entries[item_idx].Type;
+                    mItemBaseName.NameEN = z == 1 || other_idx == -1 || rarity_id != "unique" ? item_name : mItemsData[1].Result[cate_idx].Entries[other_idx].Name;
+                    mItemBaseName.NameKR = z == 0 || other_idx == -1 || rarity_id != "unique" ? item_name : mItemsData[0].Result[cate_idx].Entries[other_idx].Name;
+                    mItemBaseName.TypeEN = z == 1 || other_idx == -1 ? item_type : mItemsData[1].Result[cate_idx].Entries[other_idx].Type;
+                    mItemBaseName.TypeKR = z == 0 || other_idx == -1 ? item_type : mItemsData[0].Result[cate_idx].Entries[other_idx].Type;
                     }
                     ResolveItemBaseName();
 
@@ -819,6 +1104,9 @@ namespace Poe2TradeSearch
                         {
                             Itemfilter ifilter = itemfilters[i];
                             bool isNonExplicit = ifilter.id == "implicit" || ifilter.id == "enchant";
+                            // 서판 잔여 횟수는 항상 체크한다: 쓰던 서판의 싼 매물이 시세에 섞이지 않게.
+                            bool isTabletUses = cate_ids[0] == "map" && ifilter.min != 99999
+                                && (ifilter.text.Contains("잔여 사용 횟수") || Regex.IsMatch(ifilter.text, @"# uses? remaining", RegexOptions.IgnoreCase));
 
                             if (isNonExplicit)
                             {
@@ -830,13 +1118,13 @@ namespace Poe2TradeSearch
                                     ((ComboBox)this.FindName("cbOpt" + i)).SelectedValue = RS.lFilterType["implicit"];
                                 }
 
-                                ((CheckBox)this.FindName("tbOpt" + i + "_2")).IsChecked = false;
-                                itemfilters[i].disabled = true;
+                                ((CheckBox)this.FindName("tbOpt" + i + "_2")).IsChecked = isTabletUses;
+                                itemfilters[i].disabled = !isTabletUses;
                             }
                             else if (cate_ids[0] != "" && ((ComboBox)this.FindName("cbOpt" + i)).SelectedIndex > -1)
                             {
                                 if ((string)((ComboBox)this.FindName("cbOpt" + i)).SelectedValue != RS.lFilterType["crafted"]
-                                    && ((mConfigData.Options.AutoCheckUnique && rarity_id == "unique")
+                                    && (isTabletUses || (mConfigData.Options.AutoCheckUnique && rarity_id == "unique")
                                     || (Array.Find(mParserData.Checked.Entries, x => {
                                         string cleanIfilterText = ifilter.text.Replace("(특정)", "").Replace(" (Local)", "").Trim();
                                         return (x.Text[z] == ifilter.text || x.Text[z] == cleanIfilterText) && x.Id.IndexOf(cate_ids[0] + "/") > -1;
@@ -904,12 +1192,16 @@ namespace Poe2TradeSearch
                     cbName.SelectionChanged -= cbName_SelectionChanged;
                     cbName.Items.Clear();
                     cbName.Items.Add((Regex.Replace(mItemBaseName.NameKR, @"\([a-zA-Z\,\s']+\)$", "") + " " + Regex.Replace(mItemBaseName.TypeKR, @"\([a-zA-Z\,\s']+\)$", "")).Trim());
-                    cbName.Items.Add("아이템 유형으로 검색합니다");
+                    // 거래소 종류를 아는 장비만 유형 검색을 제공한다. 고유 아이템은 이름이 빠지면 의미가 없어 제외.
+                    if (rarity_id == "unique" || !RS.lItemClass.TryGetValue(item_category.Replace(" ", ""), out mItemTypeOption))
+                        mItemTypeOption = "";
+                    if (mItemTypeOption != "")
+                        cbName.Items.Add("아이템 유형으로 검색합니다 (" + item_category + ")");
                     cbName.SelectedIndex = 0;
-                    if (by_type && (rarity_id == "magic" || rarity_id == "rare"))
+                    if (mItemTypeOption != "" && (rarity_id == "magic" || rarity_id == "rare"))
                     {
-                        string[] bys = mConfigData.Options.AutoSelectByType.ToLower().Split(',');
-                        if (Array.IndexOf(bys, cate_ids[0]) > -1) cbName.SelectedIndex = 2;
+                        string[] bys = (mConfigData.Options.AutoSelectByType ?? "").ToLower().Split(',');
+                        if (Array.IndexOf(bys, mItemTypeOption.Split('.')[0]) > -1) cbName.SelectedIndex = 1;
                     }
                     cbName.SelectionChanged += cbName_SelectionChanged;
 
@@ -1012,6 +1304,8 @@ namespace Poe2TradeSearch
                         tkPriceInfo.Foreground = tkPriceCount.Foreground =
                             (System.Windows.Media.Brush)System.Windows.Application.Current.Resources["AppTextBoxText"];
 
+                        // 이전 아이템의 검색을 취소한다. 여기서 취소해야 자동검색이 꺼져 있어도 이전 시세가 새 아이템에 표시되지 않는다.
+                        mPriceCts?.Cancel();
                         mLockUpdatePrice = false;
 
                         // 새 아이템 Ctrl+C → 이전 자동검색 타이머를 멈추고 무조건 새로 검색한다.
@@ -1023,7 +1317,7 @@ namespace Poe2TradeSearch
                         // (안 멈추면 새 결과가 뜨기 전에 창이 사라짐. RestartHideTimer가 새 결과 표시 후 다시 시작)
                         mHideTimer?.Stop();
 
-                        if (mConfigData.Options.AutoSearchDelay > 0)
+                        if (mConfigData.Options.AutoSearchDelay > 0 && !mSkipAutoSearch)
                         {
                             if (bdExchange.Visibility == Visibility.Visible && cbOrbs.SelectedIndex >= 0 && mItemBaseName != null)
                             {
@@ -1059,12 +1353,10 @@ namespace Poe2TradeSearch
             }
             catch (Exception ex)
             {
-                string logPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
-                logPath = logPath.Remove(logPath.Length - 4) + ".log";
                 Exception cur = ex;
                 while (cur != null)
                 {
-                    System.IO.File.AppendAllText(logPath, string.Format("[PARSER] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
+                    AppLog.Write(string.Format("[PARSER] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
                     cur = cur.InnerException;
                 }
                 ForegroundMessage(String.Format("{0} 에러:  {1}\r\n\r\n", ex.Source, ex.Message), "에러", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -1080,7 +1372,7 @@ namespace Poe2TradeSearch
             itemOption.ChkQuality = ckQuality.IsChecked == true;
             itemOption.ChkUnidentify = ckUnidentify.IsChecked == true;
             itemOption.ChkLv = ckLv.IsChecked == true;
-            itemOption.ByType = cbName.SelectedIndex == 2;
+            itemOption.ByType = cbName.SelectedIndex == 1;
 
             itemOption.SocketMin = StrToDouble(tbSocketMin.Text, 99999);
             itemOption.SocketMax = StrToDouble(tbSocketMax.Text, 99999);
@@ -1130,6 +1422,8 @@ namespace Poe2TradeSearch
                 }
             }
 
+            if (ckExact.IsChecked == true) MergeSameStats(itemOption.itemfilters);
+
             return itemOption;
         }
 
@@ -1168,6 +1462,7 @@ namespace Poe2TradeSearch
                 JQ.Status.Option = "securable";
 
                 string categoryOption = Inherit == "jewel" ? Inherit : string.Join(".", mItemBaseName.Ids);
+                if (itemOptions.ByType && mItemTypeOption != "") categoryOption = mItemTypeOption;
                 JQ.Filters.Type.Filters.Category = string.IsNullOrEmpty(categoryOption) ? null : new q_Option { Option = categoryOption };
                 JQ.Filters.Type.Filters.Rarity.Option = itemOptions.RarityAt > 0 ? (mParserData.Rarity.Entries[itemOptions.RarityAt - 1].Id) : "any";
                 //JQ.Filters.Type.Filters.Rarity.Option = itemOptions.RarityAt > 0 ? RS.lRarity.ElementAt(itemOptions.RarityAt - 1).Key.ToLower() : "any";
@@ -1360,16 +1655,24 @@ namespace Poe2TradeSearch
             }
             catch (Exception ex)
             {
-                string logPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
-                logPath = logPath.Remove(logPath.Length - 4) + ".log";
                 Exception cur = ex;
                 while (cur != null)
                 {
-                    System.IO.File.AppendAllText(logPath, string.Format("[CREATEJSON] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
+                    AppLog.Write(string.Format("[CREATEJSON] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
                     cur = cur.InnerException;
                 }
                 return "";
             }
+        }
+
+        // 취소는 UI 스레드에서만 일어나므로, UI 스레드에서 취소 여부를 확인한 뒤 갱신하면
+        // 취소된 검색이 새 아이템의 화면을 덮어쓸 수 없다.
+        private void UpdatePriceUi(System.Threading.CancellationToken ct, Action update)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, (Action)delegate ()
+            {
+                if (!ct.IsCancellationRequested) update();
+            });
         }
 
         private void UpdatePrice(string[] entity, int listCount, System.Threading.CancellationToken ct = default)
@@ -1392,13 +1695,13 @@ namespace Poe2TradeSearch
                         WaitForRateLimit("trade-search-request-limit", ct);
                     }
                     string request_result = entity.Length == 1 ? SendHTTP(json_entity, url_string, mConfigData.Options.ServerTimeout) : null;
+                    ct.ThrowIfCancellationRequested();
 
                     // ninja 화폐 시세 조회 (entity.Length > 1 = 화폐 교환 모드)
                     if (entity.Length > 1)
                     {
-                        // 캐시가 없거나 30분 이상 지났으면 갱신
-                        if (mNinjaCache.Count == 0 || (DateTime.Now - mNinjaLastFetch).TotalMinutes > 30)
-                            FetchNinjaPrices();
+                        // 캐시가 없거나 오래됐거나 리그가 바뀌었으면 갱신 (유효하면 바로 돌아옴)
+                        FetchNinjaPrices();
 
                         double haveVal = GetNinjaDivineValue(entity[0]);
                         double wantVal = GetNinjaDivineValue(entity[1]);
@@ -1434,7 +1737,7 @@ namespace Poe2TradeSearch
                             msg = haveName + " 시세 정보 없음";
                         }
 
-                        cbPriceListTotal.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                        UpdatePriceUi(ct, delegate ()
                         {
                             cbPriceListTotal.Text = "";
                         });
@@ -1529,7 +1832,7 @@ namespace Poe2TradeSearch
                                                 ParserDictionary currencyItem = GetExchangeItem(currency);
                                                 string keyName = ShortenCurrencyName(currencyItem != null ? currencyItem.Text[0] : currency);
 
-                                                liPrice.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                                                UpdatePriceUi(ct, delegate ()
                                                 {
                                                     liPrice.Items.Add(String.Format("{0} {1} [{2}]",
                                                         GetLapsedTime(indexed).PadRight(10, ' '),
@@ -1537,7 +1840,9 @@ namespace Poe2TradeSearch
                                                         account));
                                                 });
 
-                                                key = Math.Round(amount - 0.1) + " " + keyName;
+                                                // 1 미만을 반올림하면 "0 엑잘"이 되므로 소수점을 그대로 둔다.
+                                                double shown = amount < 1 ? Math.Round(amount, 2) : Math.Round(amount - 0.1);
+                                                key = (shown > 0 ? shown : amount).ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + keyName;
                                                 if (currencys.ContainsKey(key)) currencys[key]++;
                                                 else currencys.Add(key, 1);
                                                 total++;
@@ -1558,15 +1863,14 @@ namespace Poe2TradeSearch
                                     {
                                         if (i == 2) break;
                                         if (myList[i].Value < 2) continue;
-                                        msg_2 += myList[i].Key + "[" + myList[i].Value + "], ";
+                                        msg_2 += (msg_2 != "" ? ", " : "많은 가격 ") + myList[i].Key + "(" + myList[i].Value + "개)";
                                     }
-                                    msg = first + " ~ " + last;
-                                    msg_2 = msg_2.TrimEnd(',', ' ');
-                                    if (msg_2 == "") msg_2 = "가장 많은 수 없음";
+                                    // 싼 순서로 앞쪽 매물만 조회하므로 last는 전체 최고가가 아니다.
+                                    msg = "최저가 " + (first == last ? first : first + " ~ " + last);
                                 }
                             }
 
-                            cbPriceListTotal.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                            UpdatePriceUi(ct, delegate ()
                             {
                                 cbPriceListTotal.Text = total + "/" + resultCount + " 검색";
                             });
@@ -1590,38 +1894,36 @@ namespace Poe2TradeSearch
             catch (OperationCanceledException) { }
             catch (Exception ex)
             {
-                string logPath = System.IO.Path.ChangeExtension(System.Reflection.Assembly.GetExecutingAssembly().Location, ".log");
                 Exception cur = ex;
                 while (cur != null)
                 {
-                    System.IO.File.AppendAllText(logPath, string.Format("[UPDATEPRICE] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
+                    AppLog.Write(string.Format("[UPDATEPRICE] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
                     cur = cur.InnerException;
                 }
             }
             finally
             {
-                mLockUpdatePrice = false;
-
-                tkPriceCount.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                UpdatePriceUi(ct, delegate ()
                 {
+                    mLockUpdatePrice = false; // 취소된 검색이 새 검색의 잠금을 풀지 않도록 여기서 해제
                     if (tkPriceCount.Text == ".") tkPriceCount.Text = ""; // 값 . 이면 읽는중 표시 끝나면 처리
                 });
 
-                tkPriceInfo.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                UpdatePriceUi(ct, delegate ()
                 {
-                    tkPriceInfo.Text = msg + (msg_2 != "" ? " = " + msg_2 : "");
+                    tkPriceInfo.Text = msg + (msg_2 != "" ? " | " + msg_2 : "");
                 });
 
-                liPrice.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                UpdatePriceUi(ct, delegate ()
                 {
                     if (liPrice.Items.Count == 0)
                     {
-                        liPrice.Items.Add(msg + (msg_2 != "" ? " = " + msg_2 : ""));
+                        liPrice.Items.Add(msg + (msg_2 != "" ? " | " + msg_2 : ""));
                     }
                 });
 
                 // 시세 표시 완료 → 5초 자동 숨김 타이머 시작/재시작
-                liPrice.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                UpdatePriceUi(ct, delegate ()
                 {
                     RestartHideTimer();
                 });
@@ -1668,7 +1970,7 @@ namespace Poe2TradeSearch
                             double remain;
                             int blockSec = RateLimit.IsBlocked(out remain) ? (int)Math.Ceiling(remain) : 0;
                             int delay = Math.Max(mConfigData.Options.AutoSearchDelay, blockSec);
-                            mAutoSearchTimer.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                            UpdatePriceUi(token, delegate ()
                             {
                                 mAutoSearchTimer.Stop();
                                 mAutoSearchTimerCount = delay;
@@ -1679,11 +1981,10 @@ namespace Poe2TradeSearch
                     catch (OperationCanceledException) { }
                     catch (Exception ex)
                     {
-                        string logPath = System.IO.Path.ChangeExtension(System.Reflection.Assembly.GetExecutingAssembly().Location, ".log");
                         Exception cur = ex;
                         while (cur != null)
                         {
-                            System.IO.File.AppendAllText(logPath, string.Format("[THREAD] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
+                            AppLog.Write(string.Format("[THREAD] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
                             cur = cur.InnerException;
                         }
                     }
@@ -1711,7 +2012,7 @@ namespace Poe2TradeSearch
                 string label = RateLimit.BlockedSeconds(policy) > 0
                     ? "너무 잦은 검색으로 일시 제한 — " + shown + "초 후 재개"
                     : "요청 속도 조절 중 — " + shown + "초 대기";
-                tkPriceInfo.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                UpdatePriceUi(ct, delegate ()
                 {
                     // 속도 조절/제한 대기 중에는 자동 숨김 타이머를 멈춰 창이 닫히지 않게 한다.
                     // 검색 완료 후 UpdatePrice finally의 RestartHideTimer가 HideDelay로 다시 시작한다.
@@ -1724,7 +2025,7 @@ namespace Poe2TradeSearch
 
             if (waited)
             {
-                tkPriceInfo.Dispatcher.BeginInvoke(DispatcherPriority.Background, (ThreadStart)delegate ()
+                UpdatePriceUi(ct, delegate ()
                 {
                     tkPriceInfo.Text = "시세 확인중...";
                 });
@@ -1847,20 +2148,20 @@ private ParserDictionary GetExchangeItem(string id)
             }
         }
 
+        // 마우스 훅 스레드에서 호출된다 → 키 전송은 UI 스레드로 넘겨 훅을 바로 돌려준다.
         private void MouseEvent(object sender, EventArgs e)
         {
-            if (!mHotkeyProcBlock)
+            int zDelta = ((MouseHook.MouseEventArgs)e).zDelta;
+            if (zDelta == 0) return;
+
+            Dispatcher.BeginInvoke(new Action(() =>
             {
+                if (mHotkeyProcBlock) return;
                 mHotkeyProcBlock = true;
-                try
-                {
-                    int zDelta = ((MouseHook.MouseEventArgs)e).zDelta;
-                    if (zDelta != 0)
-                        System.Windows.Forms.SendKeys.SendWait(zDelta > 0 ? "{Left}" : "{Right}");
-                }
+                try { System.Windows.Forms.SendKeys.SendWait(zDelta > 0 ? "{Left}" : "{Right}"); }
                 catch { }
                 mHotkeyProcBlock = false;
-            }
+            }));
         }
 
         // 시세 창이 떠 있는 동안 게임(POE2) 화면 클릭 → 창 자동 숨김.
@@ -1924,12 +2225,28 @@ private ParserDictionary GetExchangeItem(string id)
             mHideTimer.Interval = TimeSpan.FromSeconds(sec);
         }
 
+        private static bool IsAnyDropDownOpen(DependencyObject parent)
+        {
+            foreach (object child in LogicalTreeHelper.GetChildren(parent))
+            {
+                if (child is ComboBox combo && combo.IsDropDownOpen) return true;
+                if (child is DependencyObject node && IsAnyDropDownOpen(node)) return true;
+            }
+            return false;
+        }
+
         // 5초 경과 → 시세 창 숨김. 단 마우스가 창 위에 있으면 보류.
         private void HideTimer_Tick(object sender, EventArgs e)
         {
             mHideTimer.Stop();
             // hover/입력 중이면 숨기지 않음 (보류 풀리면 MouseLeave/포커스 변경에서 재시작)
             if (this.IsMouseOver || this.IsKeyboardFocusWithin) return;
+            // 드롭다운 목록은 별도 창이라 위 판정에서 빠질 수 있다. 닫힐 때까지 다시 센다.
+            if (IsAnyDropDownOpen(this))
+            {
+                mHideTimer.Start();
+                return;
+            }
             if (this.Visibility == Visibility.Visible)
                 this.Visibility = Visibility.Hidden;
         }
@@ -2059,12 +2376,10 @@ private ParserDictionary GetExchangeItem(string id)
             }
             catch (Exception ex)
             {
-                string logPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
-                logPath = logPath.Remove(logPath.Length - 4) + ".log";
                 Exception cur = ex;
                 while (cur != null)
                 {
-                    System.IO.File.AppendAllText(logPath, string.Format("[CLIPBOARD_ASYNC] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
+                    AppLog.Write(string.Format("[CLIPBOARD_ASYNC] {0}: {1}\r\n{2}\r\n\r\n", cur.GetType().Name, cur.Message, cur.StackTrace));
                     cur = cur.InnerException;
                 }
             }
@@ -2072,6 +2387,23 @@ private ParserDictionary GetExchangeItem(string id)
             {
                 mIsProcessingClipboard = false;
             }
+        }
+
+        // {Run} 단축키: 게임에 Ctrl+C를 보내고 클립보드가 채워지기를 기다렸다 검색한다. 기다리는 동안 UI를 막지 않는다.
+        private async void CopyAndSearchAsync()
+        {
+            if (mClipboardBlock) return; // 이미 처리 중
+            mClipboardBlock = true;
+            try
+            {
+                System.Windows.Forms.SendKeys.SendWait("^{c}");
+                await Task.Delay(300);
+
+                if (Clipboard.ContainsText(TextDataFormat.UnicodeText) || Clipboard.ContainsText(TextDataFormat.Text))
+                    ItemTextParser(GetClipText(Clipboard.ContainsText(TextDataFormat.UnicodeText)));
+            }
+            catch (Exception ex) { AppLog.Write("[HOTKEY] " + ex.Message + "\r\n"); }
+            finally { mClipboardBlock = false; }
         }
 
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -2158,22 +2490,7 @@ private ParserDictionary GetExchangeItem(string id)
                             {
                                 if (valueLower == "{run}")
                                 {
-                                    mClipboardBlock = true;
-
-                                    System.Windows.Forms.SendKeys.SendWait("^{c}");
-                                    Thread.Sleep(300);
-
-                                    try
-                                    {
-                                        if (Clipboard.ContainsText(TextDataFormat.UnicodeText) || Clipboard.ContainsText(TextDataFormat.Text))
-                                            ItemTextParser(GetClipText(Clipboard.ContainsText(TextDataFormat.UnicodeText)));
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        Console.WriteLine(ex.Message);
-                                    }
-
-                                    mClipboardBlock = false;
+                                    CopyAndSearchAsync();
                                 }
                                 else
                                 {
@@ -2216,14 +2533,35 @@ private ParserDictionary GetExchangeItem(string id)
         }
 
         /// <summary>
-        /// 같은 그룹에서 문구가 완전히 같은 stat 전부(자기 자신 포함).
+        /// 거래소 문구의 고정 숫자가 아이템 옵션 줄의 같은 자리 숫자와 모두 같은지. #자리는 비교하지 않는다.
+        /// </summary>
+        private static bool HasSameFixedNumbers(string statText, MatchCollection lineNumbers)
+        {
+            MatchCollection tokens = Regex.Matches(statText ?? "", @"[-]?[0-9]+\.[0-9]+|[-]?[0-9]+|#");
+            for (int t = 0; t < tokens.Count; t++)
+            {
+                if (tokens[t].Value == "#") continue;
+                if (t >= lineNumbers.Count || lineNumbers[t].Value != tokens[t].Value) return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 같은 그룹에서 문구가 완전히 같거나 RS.lLinkedStat으로 연결된 stat 전부(자기 자신 포함, ID 중복 없음).
         /// 로컬(특정)/글로벌은 ResolveStatEntriesForCategory가 이미 골랐으므로 서로 섞지 않는다.
         /// </summary>
         private static DataEntrie[] FindSameTextStats(DataEntrie entry, DataEntrie[] groupEntries)
         {
             bool isLocal = IsLocalStatEntry(entry);
+            string[] parts = (entry.Id ?? "").Split('.');
+            string linked = null;
+            if (parts.Length == 2 && RS.lLinkedStat.TryGetValue(parts[1], out string linkedStat))
+                linked = parts[0] + "." + linkedStat;
+
+            HashSet<string> seen = new HashSet<string>();
             return Array.FindAll(groupEntries, e =>
-                e.Text == entry.Text && e.Type == entry.Type && IsLocalStatEntry(e) == isLocal);
+                (e.Text == entry.Text || (linked != null && e.Id == linked))
+                && e.Type == entry.Type && IsLocalStatEntry(e) == isLocal && seen.Add(e.Id ?? ""));
         }
 
         /// <summary>
