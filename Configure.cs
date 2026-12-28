@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.RegularExpressions;
 using System.Windows;
 
 namespace Poe2TradeSearch
 {
-    internal static class RS
+    internal static partial class RS
     {
         internal static string PoeClass = "POEWindowClass";
         internal static string PoeCaption = "Path of Exile 2";
@@ -26,12 +25,6 @@ namespace Poe2TradeSearch
         internal static byte ServerLang = 0;
         internal static string ServerType = "";
 
-        internal static Dictionary<string, string> lFilterType = new Dictionary<string, string>()
-        {
-            { "pseudo", "유사"}, { "explicit", "비고정"}, { "implicit", "고정"}, { "fractured", "분열된"},
-            { "enchant", "인챈트"},  { "crafted", "제작된"}, { "rune", "증강물"}, { "desecrated", "훼손된"}, { "sanctum", "성역"},
-            { "veiled", "장막"}, { "monster", "야수"}, { "delve", "탐광"}, { "skill", "스킬"}
-        };
         // 경로석 상단 속성(클립보드 표기 KO/EN) → 거래소 map_filters id.
         // 라벨은 거래소 fetch 응답 item.properties 이름 기준 (2026-10-21 KR/EN 실측). map_gold/map_experience는 매물이 없어 미확인.
         internal static Dictionary<string, string> lWaystoneProperty = new Dictionary<string, string>()
@@ -81,48 +74,6 @@ namespace Poe2TradeSearch
             { "허리띠", "accessory.belt" }, { "Belts", "accessory.belt" },
             { "반지", "accessory.ring" }, { "Rings", "accessory.ring" }
         };
-        internal static Dictionary<string, bool> lDefaultPosition = new Dictionary<string, bool>();
-
-        /// <summary>
-        /// 게임 문구는 같은데 서판 종류·희귀도에 따라 거래소 ID가 갈리는 옵션 쌍. 검색할 때 "둘 중 하나"로 묶는다.
-        /// 숫자만 다른 옵션을 자동으로 묶으면 안 된다: "추가 균열 1개"와 "추가 균열 3개"는 서로 다른 옵션이다.
-        /// </summary>
-        internal static readonly Dictionary<string, string> lLinkedStat = new Dictionary<string, string>()
-        {
-            { "stat_3490187949", "stat_1070816711" }, { "stat_1070816711", "stat_3490187949" }, // 지도에 심연 #개 / 1개 추가 등장
-            { "stat_3240183538", "stat_3040603554" }, { "stat_3040603554", "stat_3240183538" }, // 지도에 금고 #개 / 1개 추가 등장
-            { "stat_358129101", "stat_775597083" }, { "stat_775597083", "stat_358129101" }      // 지도에 아즈메리 혼백 #개 / 1개 추가 등장
-        };
-
-        internal static Dictionary<string, bool> lDisable = new Dictionary<string, bool>()
-        {
-            { "stat_57434274", true}, { "stat_3666934677", true}
-        };
-
-        internal static Dictionary<string, byte> lParticular = new Dictionary<string, byte>()
-        {
-            { "stat_210067635", 1}, { "stat_691932474", 1}, { "stat_3885634897", 1}, { "stat_2223678961", 1},
-            { "stat_1940865751", 1}, { "stat_3336890334", 1}, { "stat_709508406", 1}, { "stat_1037193709", 1}, { "stat_821021828", 1 },
-            { "stat_55876295", 1 }, { "stat_1574531783", 1 },
-            { "stat_4052037485", 2}, { "stat_4015621042", 2}, { "stat_124859000", 2}, { "stat_53045048", 2},
-            { "stat_1062208444", 2}, { "stat_3484657501", 2}, { "stat_3321629045", 2}, { "stat_1999113824", 2}, { "stat_2451402625", 2}, { "stat_3523867985", 2 },
-            { "stat_2481353198", 2 }
-        };
-
-        internal static Dictionary<string, bool> lResistance = new Dictionary<string, bool>()
-        {
-            { "stat_4220027924", true }, { "stat_3372524247", true }, { "stat_1671376347", true }, { "stat_2923486259", true },
-            { "stat_2915988346", true }, { "stat_4277795662", true }, { "stat_3441501978", true }
-        };
-
-        internal static Dictionary<string, string> lPseudo = new Dictionary<string, string>()
-        {
-            // POE2에 실제로 존재하는 pseudo stat만 등록
-            { "stat_4220027924", "pseudo_total_cold_resistance" }, { "stat_3372524247", "pseudo_total_fire_resistance" }, { "stat_1671376347", "pseudo_total_lightning_resistance" }, { "stat_2923486259", "pseudo_total_chaos_resistance" },
-            { "stat_3299347043", "pseudo_total_life" }, { "stat_1050105434", "pseudo_total_mana" }, { "stat_3489782002", "pseudo_total_energy_shield" }, { "stat_2482852589", "pseudo_increased_energy_shield" },
-            { "stat_4080418644", "pseudo_total_strength" }, { "stat_3261801346", "pseudo_total_dexterity" }, { "stat_328541901", "pseudo_total_intelligence" },
-            { "stat_2250533757", "pseudo_increased_movement_speed" }
-        };
     }
 
     /// <summary>
@@ -162,17 +113,8 @@ namespace Poe2TradeSearch
         private PoeData[] mItemsData = new PoeData[2];
         private PoeData[] mStaticData = new PoeData[2];
 
-        // 파싱 성능: 필터 엔트리를 "숫자→# 정규화 + 끝 (접미) 제거" 키로 미리 색인.
-        // Ctrl+C 파싱 때 mFilterData[z].Result 전체 선형스캔 대신 이 딕셔너리로 후보만 뽑고,
-        // 기존 rgx.IsMatch 검증은 그대로 후보에 적용 → 결과 동일, 속도만 개선. (docs/ctrlc-freeze-parsing-perf.md B안)
-        private System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<FilterIndexEntry>>[] mFilterIndex
-            = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<FilterIndexEntry>>[2];
-
-        internal sealed class FilterIndexEntry
-        {
-            internal DataResult Result;
-            internal DataEntrie Entrie;
-        }
+        // 옵션 줄 → 거래소 stat. 0 = 한국어, 1 = 영어. 데이터를 읽기 전에는 null.
+        private StatMatcher[] mStatMatchers = new StatMatcher[2];
 
         private bool mDisableClip = false;
         private bool mAdministrator = false;
@@ -353,63 +295,10 @@ namespace Poe2TradeSearch
             }
         }
 
-        // 숫자(정수/소수)를 부호까지 #로 치환. 거래소 문구의 "+#"도 #로 맞춘다:
-        // 게임 문구 "+38%"는 "#%"가 되므로, 그대로 두면 "+#%"로 색인된 옵션을 찾지 못한다.
-        private static readonly Regex sNumToHash = new Regex(@"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+|[+-]#", RegexOptions.Compiled);
-        // 문자열 끝의 (접미) 1개 제거. rgx가 끝 (…)를 선택 허용하므로 색인 키에서 벗겨 후보를 넓게 잡는다.
-        private static readonly Regex sTrailParen = new Regex(@"\([^()]+\)$", RegexOptions.Compiled);
-        // input 정규화와 동일: (en)태그, (범위), 빈/텍스트괄호 제거. (Methods.cs 매칭부와 반드시 일치시킬 것)
-        private static readonly Regex sEnTag = new Regex(@" \([a-zA-Z]+\)", RegexOptions.Compiled);
-        private static readonly Regex sRangeParen = new Regex(@"\([+-]?[0-9]+\.?[0-9]*-[+-]?[0-9]+\.?[0-9]*\)", RegexOptions.Compiled);
-        private static readonly Regex sTextParen = new Regex(@"\([^()0-9]*\)", RegexOptions.Compiled);
-
-        // 색인/조회 공통 키. Methods.cs의 input 정규화 파이프라인과 동일하게 맞춰야 후보 누락이 없다:
-        //   (en)태그 제거 → (범위) 제거 → 텍스트/빈 괄호 제거 → 숫자→# → 끝(접미) 제거 → trim/소문자.
-        // rgx가 끝 (…)를 선택 허용하므로 색인/조회 양쪽에서 끝 괄호를 벗겨 같은 키로 귀결시킨다.
-        internal static string FilterIndexKey(string text)
-        {
-            string t = text ?? "";
-            t = sEnTag.Replace(t, "");
-            t = sRangeParen.Replace(t, "");
-            t = sTextParen.Replace(t, "");
-            t = sNumToHash.Replace(t, "#");
-            t = sTrailParen.Replace(t, "");
-            return t.Trim().ToLowerInvariant();
-        }
-
-        // FiltersKO/EN 로드 직후 1회 호출. 엔트리를 정규화 키로 색인한다.
-        // 한 엔트리는 (원문 텍스트 키)와 (숫자→# 키) 양쪽에 등록 — 기존 Array.FindAll이 두 형태 모두 매칭했기 때문.
+        // FiltersKO/EN 로드 직후 호출.
         private void BuildFilterIndex(int z)
         {
-            var index = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<FilterIndexEntry>>();
-            if (mFilterData[z]?.Result != null)
-            {
-                foreach (DataResult dr in mFilterData[z].Result)
-                {
-                    if (dr.Entries == null) continue;
-                    foreach (DataEntrie e in dr.Entries)
-                    {
-                        var item = new FilterIndexEntry { Result = dr, Entrie = e };
-                        AddToFilterIndex(index, FilterIndexKey(e.Text), item);
-                    }
-                }
-            }
-            mFilterIndex[z] = index;
-        }
-
-        private static void AddToFilterIndex(
-            System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<FilterIndexEntry>> index,
-            string key, FilterIndexEntry item)
-        {
-            if (!index.TryGetValue(key, out var list))
-            {
-                list = new System.Collections.Generic.List<FilterIndexEntry>();
-                index[key] = list;
-            }
-            // 같은 (Result,Entrie) 중복 등록 방지
-            for (int i = 0; i < list.Count; i++)
-                if (ReferenceEquals(list[i].Entrie, item.Entrie) && ReferenceEquals(list[i].Result, item.Result)) return;
-            list.Add(item);
+            mStatMatchers[z] = new StatMatcher(mFilterData[z]);
         }
     }
 }

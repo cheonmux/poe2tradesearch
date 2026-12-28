@@ -1,0 +1,1278 @@
+# 2026-12-28 한국 거래소 매물의 옵션 문구와 정답 stat ID. 범위(최소-최대)는 게임 상세 복사 표기로 넣었다. 여러 줄 옵션의 줄바꿈은 \n.
+# 분류	화살통	종류	문구	stat ID	알려진 문제(고치면 표시를 지운다)
+accessory	0	crafted	공격 속도 8(7-9)% 증가	crafted.stat_681332047
+accessory	0	crafted	냉기 저항 +33(31-35)%	crafted.stat_4220027924
+accessory	0	crafted	냉기 저항 +35(31-35)%	crafted.stat_4220027924
+accessory	0	desecrated	16(10-18)%의 확률로 자신의 플라스크 충전을 소모하지 않음	desecrated.stat_311641062
+accessory	0	desecrated	공격 시 화염 피해 10(9-11)~15(14-17) 추가	desecrated.stat_1573130764
+accessory	0	desecrated	마나 최대치 +82(80-89)	desecrated.stat_1050105434
+accessory	0	desecrated	번개 및 카오스 저항 +15(13-17)%	desecrated.stat_3465022881
+accessory	0	desecrated	정신력 +43(43-46)	desecrated.stat_3981240776
+accessory	0	desecrated	화염 및 카오스 저항 +16(13-17)%	desecrated.stat_378817135
+accessory	0	desecrated	힘 및 민첩 +14(9-15)	desecrated.stat_538848803
+accessory	0	enchant	할당 기만의 주화	enchant.stat_2954116742|19206
+accessory	0	explicit	1초마다 생명력 17.7 재생	explicit.stat_3325883026
+accessory	0	explicit	공격 명중 시 받는 물리 피해 -4	explicit.stat_3441651621
+accessory	0	explicit	공격 시 냉기 피해 21(21-24)~36(32-37) 추가	explicit.stat_4067062424
+accessory	0	explicit	공격 시 물리 피해 10(10-15)~26(18-26) 추가	explicit.stat_3032590688
+accessory	0	explicit	공격 시 물리 피해 19(12-19)~28(22-32) 추가	explicit.stat_3032590688
+accessory	0	explicit	공격 시 화염 피해 34(25-29)~48(37-45) 추가	explicit.stat_1573130764
+accessory	0	explicit	냉기 저항 +21(21-25)%	explicit.stat_4220027924
+accessory	0	explicit	냉기 저항 +35(31-35)%	explicit.stat_4220027924
+accessory	0	explicit	냉기 저항 +40(36-40)%	explicit.stat_4220027924
+accessory	0	explicit	냉기 저항 +44(41-45)%	explicit.stat_4220027924
+accessory	0	explicit	냉기 저항 +45(41-45)%	explicit.stat_4220027924
+accessory	0	explicit	냉기 피해 40(35-40)% 증가	explicit.stat_3291658075
+accessory	0	explicit	마나 재생 속도 34(30-40)% 증가	explicit.stat_789117908
+accessory	0	explicit	마나 최대치 +101(90-104)	explicit.stat_1050105434
+accessory	0	explicit	마나 최대치 +106(105-124)	explicit.stat_1050105434
+accessory	0	explicit	마나 최대치 +123(105-124)	explicit.stat_1050105434
+accessory	0	explicit	마나 최대치 +157(150-164)	explicit.stat_1050105434
+accessory	0	explicit	마나 최대치 +161(150-164)	explicit.stat_1050105434
+accessory	0	explicit	마나 최대치 +172(165-179)	explicit.stat_1050105434
+accessory	0	explicit	마나 최대치 +62(60-100)	explicit.stat_1050105434
+accessory	0	explicit	마나 최대치 +80(80-89)	explicit.stat_1050105434
+accessory	0	explicit	마나 최대치 +86(80-89)	explicit.stat_1050105434
+accessory	0	explicit	마나 최대치 +87(80-89)	explicit.stat_1050105434
+accessory	0	explicit	모든 근접 스킬 레벨 +3	explicit.stat_9187492
+accessory	0	explicit	모든 능력치 +17(17-18)	explicit.stat_1379411836
+accessory	0	explicit	모든 능력치 +18(17-18)	explicit.stat_1379411836
+accessory	0	explicit	모든 능력치 +97(50-100)	explicit.stat_1379411836
+accessory	0	explicit	모든 원소 저항 +10(10-20)%	explicit.stat_2901986750
+accessory	0	explicit	모든 원소 저항 +15(15-16)%	explicit.stat_2901986750
+accessory	0	explicit	모든 원소 저항 +16(15-16)%	explicit.stat_2901986750
+accessory	0	explicit	모든 원소 저항 +17(17-18)%	explicit.stat_2901986750
+accessory	0	explicit	모든 주문 스킬 레벨 +3	explicit.stat_124131830
+accessory	0	explicit	모든 투사체 스킬 레벨 +2	explicit.stat_1202301673
+accessory	0	explicit	모든 화염 스킬 레벨 +4(1-4)	explicit.stat_599749213
+accessory	0	explicit	민첩 +26(25-27)	explicit.stat_3261801346
+accessory	0	explicit	민첩 +33(31-33)	explicit.stat_3261801346
+accessory	0	explicit	민첩 5(4-6)% 증가	explicit.stat_4139681126
+accessory	0	explicit	받는 피해의 11(10-14)%를 생명력 대신 마나로 소모	explicit.stat_458438597
+accessory	0	explicit	발견하는 아이템 희귀도 14(10-15)% 증가	explicit.stat_3917489142
+accessory	0	explicit	발견하는 아이템 희귀도 16(16-19)% 증가	explicit.stat_3917489142
+accessory	0	explicit	발견하는 아이템 희귀도 17(15-18)% 증가	explicit.stat_3917489142
+accessory	0	explicit	발견하는 아이템 희귀도 17(16-19)% 증가	explicit.stat_3917489142
+accessory	0	explicit	방어도 +164(141-186)	explicit.stat_809229260
+accessory	0	explicit	방어도 +176(141-186)	explicit.stat_809229260
+accessory	0	explicit	방어도 +182(141-186)	explicit.stat_809229260
+accessory	0	explicit	방어도 +350(312-351)	explicit.stat_809229260
+accessory	0	explicit	번개 저항 +10(6-10)%	explicit.stat_1671376347
+accessory	0	explicit	번개 저항 +18(16-20)%	explicit.stat_1671376347
+accessory	0	explicit	번개 저항 +19(16-20)%	explicit.stat_1671376347
+accessory	0	explicit	번개 저항 +21(21-25)%	explicit.stat_1671376347
+accessory	0	explicit	번개 저항 +26(26-30)%	explicit.stat_1671376347
+accessory	0	explicit	번개 저항 +31(31-35)%	explicit.stat_1671376347
+accessory	0	explicit	번개 저항 +34(31-35)%	explicit.stat_1671376347
+accessory	0	explicit	번개 저항 +38(36-40)%	explicit.stat_1671376347
+accessory	0	explicit	번개 저항 +39(31-35)%	explicit.stat_1671376347
+accessory	0	explicit	번개 피해 13(15-18)% 증가	explicit.stat_2231156303
+accessory	0	explicit	번개 피해 31(29-34)% 증가	explicit.stat_2231156303
+accessory	0	explicit	번개 피해 42(35-40)% 증가	explicit.stat_2231156303
+accessory	0	explicit	생명력 재생이 에너지 보호막에 대신 적용	explicit.stat_632761194
+accessory	0	explicit	생명력 최대치 +100	explicit.stat_3299347043
+accessory	0	explicit	생명력 최대치 +118(100-119)	explicit.stat_3299347043
+accessory	0	explicit	생명력 최대치 +124(120-139)	explicit.stat_3299347043
+accessory	0	explicit	생명력 최대치 +136(120-139)	explicit.stat_3299347043
+accessory	0	explicit	생명력 최대치 +157(140-159)	explicit.stat_3299347043
+accessory	0	explicit	생명력 최대치 +41(40-59)	explicit.stat_3299347043
+accessory	0	explicit	생명력 최대치 +79(60-79)	explicit.stat_3299347043
+accessory	0	explicit	생명력 최대치 +85(80-99)	explicit.stat_3299347043
+accessory	0	explicit	소환수 모든 원소 저항 +16(14-16)%	explicit.stat_1423639565
+accessory	0	explicit	소환수 이동 속도 16(14-16)% 증가	explicit.stat_174664100
+accessory	0	explicit	소환수 최대 생명력 13(11-14)% 증가	explicit.stat_770672621
+accessory	0	explicit	소환수가 명령 스킬로 주는 피해 36(29-36)% 증가	explicit.stat_3742865955
+accessory	0	explicit	소환수가 주는 피해 24(22-24)% 증가	explicit.stat_1589917703
+accessory	0	explicit	소환수의 치명타 명중 확률 40(37-44)% 증가	explicit.stat_491450213
+accessory	0	explicit	시야 반경 13(10-20)% 증가	explicit.stat_1263695895
+accessory	0	explicit	시야 반경 25% 감소	explicit.stat_1263695895
+accessory	0	explicit	시야 반경 28% 감소	explicit.stat_1263695895
+accessory	0	explicit	시전 속도 18(17-18)% 증가	explicit.stat_2891184298
+accessory	0	explicit	시전 속도 20(19-20)% 증가	explicit.stat_2891184298
+accessory	0	explicit	심연의 소진의 영향을 받는 적 처치 시 10% 확률로\n유지형 소환수 1마리 부활	explicit.stat_19819865
+accessory	0	explicit	심연의 소진의 영향을 받는 적 처치 시\n14% 확률로 3초 동안 맹공 획득	explicit.stat_3451259830
+accessory	0	explicit	아무 플라스크나 효과를 받는 동안 시전 속도 16(14-16)% 증가	explicit.stat_145581225
+accessory	0	explicit	아무 플라스크나 효과를 받는 동안 주문 피해 54(50-55)% 증가	explicit.stat_1014398896
+accessory	0	explicit	아무 플라스크나 효과를 받는 동안 주문 피해 55(50-55)% 증가	explicit.stat_1014398896
+accessory	0	explicit	에너지 보호막 최대치 +34(30-40)	explicit.stat_3489782002
+accessory	0	explicit	에너지 보호막 최대치 +70(62-70)	explicit.stat_3489782002
+accessory	0	explicit	에너지 보호막 최대치 +80(80-89)	explicit.stat_3489782002
+accessory	0	explicit	에너지 보호막 최대치 +86(80-89)	explicit.stat_3489782002
+accessory	0	explicit	에너지 보호막 최대치 +88(80-89)	explicit.stat_3489782002
+accessory	0	explicit	에너지 보호막 최대치 35(33-38)% 증가	explicit.stat_2482852589
+accessory	0	explicit	에너지 보호막 최대치 41(39-44)% 증가	explicit.stat_2482852589
+accessory	0	explicit	에너지 보호막 최대치 46(45-50)% 증가	explicit.stat_2482852589
+accessory	0	explicit	원소 지대 효과로 향상될 수 있는 바람 스킬이\n45(25-50)% 확률로 점화 지대로 향상된 것으로 간주되고,\n30(25-50)% 확률로 감전 지대로 향상된 것으로 간주되고,\n27(25-50)% 확률로 얼음 지대로 향상된 것으로 간주됨	explicit.stat_1555892157	알려진 문제
+accessory	0	explicit	적 점화 시 100 화염 피해를 받음	explicit.stat_2518598473
+accessory	0	explicit	적에게 걸린 원소 상태 이상 유형 하나당 피해 17(10-20)% 증가	explicit.stat_3388405805
+accessory	0	explicit	접근 효과 범위 20% 감소	explicit.stat_101878827
+accessory	0	explicit	접근 효과 범위 23% 감소	explicit.stat_101878827
+accessory	0	explicit	접근 효과 범위 50% 감소	explicit.stat_101878827
+accessory	0	explicit	접근해 있는 동료들의 공격 속도 20(10-20)% 증가	explicit.stat_1998951374
+accessory	0	explicit	접근해 있는 동료들의 시전 속도 20(10-20)% 증가	explicit.stat_289128254
+accessory	0	explicit	접근해 있는 동료들의 치명타 피해 보너스 32(30-50)% 증가	explicit.stat_3057012405
+accessory	0	explicit	접근해 있는 동료들의 치명타 확률 50(30-50)% 증가	explicit.stat_1250712710
+accessory	0	explicit	정신력 +33(30-35)	explicit.stat_3981240776
+accessory	0	explicit	정신력 +35(34-37)	explicit.stat_3981240776
+accessory	0	explicit	정신력 +47(47-50)	explicit.stat_3981240776
+accessory	0	explicit	정신력 +48(47-50)	explicit.stat_3981240776
+accessory	0	explicit	정확도 +122(85-123)	explicit.stat_803737631
+accessory	0	explicit	주문 스킬의 효과 범위 11(9-11)% 증가	explicit.stat_1967040409
+accessory	0	explicit	주문 피해 16(14-17)% 증가	explicit.stat_2974417149
+accessory	0	explicit	주문 피해 39(35-41)% 증가	explicit.stat_2974417149
+accessory	0	explicit	지능 +23(20-30)	explicit.stat_328541901
+accessory	0	explicit	지능 +23(21-24)	explicit.stat_328541901
+accessory	0	explicit	지능이 200 이상인 상태에서 정신력 +21	explicit.stat_1282318918
+accessory	0	explicit	처치한 적 하나당 마나 4(4-5) 획득	explicit.stat_1368271171
+accessory	0	explicit	처치한 적 하나당 생명력 44(41-53) 획득	explicit.stat_3695891184
+accessory	0	explicit	최대 마나 10(5-10)% 증가	explicit.stat_2748665614
+accessory	0	explicit	치명타 피해 보너스 23(15-25)% 증가	explicit.stat_3556824919
+accessory	0	explicit	치명타 피해 보너스 26(25-29)% 증가	explicit.stat_3556824919
+accessory	0	explicit	치명타 확률 27(25-29)% 증가	explicit.stat_587431675
+accessory	0	explicit	카오스 저항 +14(12-15)%	explicit.stat_2923486259
+accessory	0	explicit	카오스 저항 +17(16-19)%	explicit.stat_2923486259
+accessory	0	explicit	카오스 저항 +20(20-23)%	explicit.stat_2923486259
+accessory	0	explicit	카오스 저항 +24(24-27)%	explicit.stat_2923486259
+accessory	0	explicit	카오스 피해 26(24-28)% 증가	explicit.stat_736967255
+accessory	0	explicit	카오스 피해 31(29-34)% 증가	explicit.stat_736967255
+accessory	0	explicit	플라스크 충전 소모량 21(22-20)% 감소	explicit.stat_644456512	알려진 문제
+accessory	0	explicit	플라스크 충전 소모량 25(25-23)% 감소	explicit.stat_644456512	알려진 문제
+accessory	0	explicit	플라스크 충전량 13(11-16)% 증가	explicit.stat_1836676211
+accessory	0	explicit	플라스크가 1초마다 충전 0.33 획득	explicit.stat_731781020
+accessory	0	explicit	플라스크로 얻는 생명력 회복 속도 26(23-28)% 증가	explicit.stat_51994685
+accessory	0	explicit	플라스크로 얻는 생명력 회복 속도 28(23-28)% 증가	explicit.stat_51994685
+accessory	0	explicit	플라스크로 얻는 생명력 회복 속도 39(35-40)% 증가	explicit.stat_51994685
+accessory	0	explicit	플라스크로 얻는 생명력 회복 속도 6(5-10)% 증가	explicit.stat_51994685
+accessory	0	explicit	플레이어 및 접근해 있는 동료들의 공격 속도 12(7-12)% 증가	explicit.stat_3408222535
+accessory	0	explicit	플레이어가 실명시킨 대상이 피해를 주는 상태 이상을 유발할 수 없음	explicit.stat_445314012
+accessory	0	explicit	플레이어가 실명한 대상에게 유발한 점화가 피해 91(80-100)% 가속	explicit.stat_2799651041
+accessory	0	explicit	플레이어가 유발한 심연의 소진의 영향을 받는 대상이 실명	explicit.stat_3963171183
+accessory	0	explicit	플레이어에게 적용되는 비전 쇄도 효과 37(33-39)% 증가	explicit.stat_2103650854
+accessory	0	explicit	플레이어에게 접근해 있는 동료들이 피해의 24(15-25)%를 추가 카오스 피해로 획득	explicit.stat_4258251165
+accessory	0	explicit	플레이어에게 접근해 있는 적들이 피해의 7(6-12)%를 추가 카오스 피해로 획득	explicit.stat_1224838456
+accessory	0	explicit	피해의 8(8-12)%를 추가 번개 피해로 획득	explicit.stat_3278136794
+accessory	0	explicit	호신부 충전 소모량 22(22-20)% 감소	explicit.stat_1570770415	알려진 문제
+accessory	0	explicit	호신부 충전량 40(35-40)% 증가	explicit.stat_3585532255
+accessory	0	explicit	호신부 효과 지속시간 10(10-15)% 증가	explicit.stat_1389754388
+accessory	0	explicit	호신부 효과 지속시간 14(10-15)% 증가	explicit.stat_1389754388
+accessory	0	explicit	호신부 효과 지속시간 20(16-21)% 증가	explicit.stat_1389754388
+accessory	0	explicit	호신부 효과 지속시간 33(28-33)% 증가	explicit.stat_1389754388
+accessory	0	explicit	화염 저항 +21(21-25)%	explicit.stat_3372524247
+accessory	0	explicit	화염 저항 +39(36-40)%	explicit.stat_3372524247
+accessory	0	explicit	화염 저항 +40(36-40)%	explicit.stat_3372524247
+accessory	0	explicit	화염 저항 +44(41-45)%	explicit.stat_3372524247
+accessory	0	explicit	화염 저항 +45(41-45)%	explicit.stat_3372524247
+accessory	0	explicit	화염 저항 +49(30-50)%	explicit.stat_3372524247
+accessory	0	explicit	화염 피해 29(29-34)% 증가	explicit.stat_3962278098
+accessory	0	explicit	회피 +14(8-17)	explicit.stat_2144192055
+accessory	0	explicit	회피 +171(142-174)	explicit.stat_2144192055
+accessory	0	explicit	회피 +193(175-202)	explicit.stat_2144192055
+accessory	0	explicit	회피 +88(80-107)	explicit.stat_2144192055
+accessory	0	explicit	회피 17(15-20)% 증가	explicit.stat_2106365538
+accessory	0	explicit	회피 30(27-32)% 증가	explicit.stat_2106365538
+accessory	0	explicit	힘 +22(21-24)	explicit.stat_4080418644
+accessory	0	explicit	힘 +28(28-30)	explicit.stat_4080418644
+accessory	0	explicit	힘 +33(31-33)	explicit.stat_4080418644
+accessory	0	fractured	1초마다 생명력 17.3 재생	fractured.stat_3325883026
+accessory	0	fractured	마나 최대치 +107(105-124)	fractured.stat_1050105434
+accessory	0	fractured	모든 능력치 +20(19-20)	fractured.stat_1379411836
+accessory	0	fractured	생명력 최대치 +160(160-179)	fractured.stat_3299347043
+accessory	0	fractured	스킬 부여: 번개의 순수함	fractured.stat_3215540405
+accessory	0	fractured	스킬 부여: 불의 순수함	fractured.stat_1523029617
+accessory	0	fractured	스킬 부여: 촉발	fractured.stat_4154227677
+accessory	0	fractured	장착 중인 오른쪽 반지로 받는 보너스 18(15-20)% 증가	fractured.stat_3885501357
+accessory	0	fractured	주문의 마나 소모 효율 26(23-26)% 증가	fractured.stat_2653231923
+accessory	0	fractured	호신부 슬롯 +1개	fractured.stat_554899692
+accessory	0	fractured	회피 +218(203-233)	fractured.stat_2144192055
+accessory	0	implicit	냉기 저항 +21(20-30)%	implicit.stat_4220027924
+accessory	0	implicit	마나 재생 속도 29(20-30)% 증가	implicit.stat_789117908
+accessory	0	implicit	마나 최대치 +23(20-30)	implicit.stat_1050105434
+accessory	0	implicit	마나 최대치 +26(20-30)	implicit.stat_1050105434
+accessory	0	implicit	마나 최대치 +29(20-30)	implicit.stat_1050105434
+accessory	0	implicit	명중 시 심연의 소진 유발	implicit.stat_2646093132
+accessory	0	implicit	모든 능력치 +6(5-7)	implicit.stat_1379411836
+accessory	0	implicit	모든 능력치 +7(5-7)	implicit.stat_1379411836
+accessory	0	implicit	모든 원소 저항 +10(7-10)%	implicit.stat_2901986750
+accessory	0	implicit	모든 원소 저항 +9(7-10)%	implicit.stat_2901986750
+accessory	0	implicit	발견하는 아이템 희귀도 15(12-20)% 증가	implicit.stat_3917489142
+accessory	0	implicit	발견하는 아이템 희귀도 15(6-15)% 증가	implicit.stat_3917489142
+accessory	0	implicit	발견하는 아이템 희귀도 20(12-20)% 증가	implicit.stat_3917489142
+accessory	0	implicit	발견하는 아이템 희귀도 6(6-15)% 증가	implicit.stat_3917489142
+accessory	0	implicit	방어도 +142(140-180)	implicit.stat_809229260
+accessory	0	implicit	방어도 +148(140-180)	implicit.stat_809229260
+accessory	0	implicit	방어도 +162(140-180)	implicit.stat_809229260
+accessory	0	implicit	방어도 +177(140-180)	implicit.stat_809229260
+accessory	0	implicit	번개 저항 +36(20-30)%	implicit.stat_1671376347
+accessory	0	implicit	생명력 최대치 +35(30-40)	implicit.stat_3299347043
+accessory	0	implicit	시전 속도 7(7-10)% 증가	implicit.stat_2891184298
+accessory	0	implicit	정신력 +11(10-15)	implicit.stat_3981240776
+accessory	0	implicit	정신력 +14(10-15)	implicit.stat_3981240776
+accessory	0	implicit	지능 +14(10-15)	implicit.stat_328541901
+accessory	0	implicit	카오스 저항 +9(7-13)%	implicit.stat_2923486259
+accessory	0	implicit	플라스크 충전 소모량 12(15-10)% 감소	implicit.stat_644456512	알려진 문제
+accessory	0	implicit	플라스크 충전 소모량 15(15-10)% 감소	implicit.stat_644456512	알려진 문제
+accessory	0	implicit	플라스크 회복량의 20%를 즉시 회복	implicit.stat_462041840
+accessory	0	implicit	플라스크로 얻는 마나 회복 38(30-40)% 증가	implicit.stat_2222186378
+accessory	0	implicit	호신부 슬롯 1(1-2)개 보유	implicit.stat_1416292992
+accessory	0	implicit	호신부 슬롯 2(1-2)개 보유	implicit.stat_1416292992
+accessory	0	implicit	호신부 충전 소모량 12(15-10)% 감소	implicit.stat_1570770415	알려진 문제
+accessory	0	implicit	호신부 충전량 21(20-30)% 증가	implicit.stat_3585532255
+accessory	0	implicit	호신부 충전량 23(20-30)% 증가	implicit.stat_3585532255
+accessory	0	implicit	화염 저항 +30(20-30)%	implicit.stat_3372524247
+accessory	0	implicit	힘 +10(10-15)	implicit.stat_4080418644
+accessory	0	implicit	힘 +13(10-15)	implicit.stat_4080418644
+armour	0	crafted	냉기 저항 +31(31-35)%	crafted.stat_4220027924
+armour	0	crafted	냉기 저항 +33(31-35)%	crafted.stat_4220027924
+armour	0	crafted	룬 수호 30(24-30)% 증가	crafted.stat_830161081
+armour	0	crafted	방어도 77(68-79)% 증가	crafted.stat_1062208444
+armour	0	crafted	시전 속도 22(22-24)% 증가	crafted.stat_2891184298
+armour	0	crafted	시전 속도 26(26-31)% 증가	crafted.stat_2891184298
+armour	0	crafted	시전 속도 30(26-31)% 증가	crafted.stat_2891184298
+armour	0	crafted	원소 피해의 10(7-11)%를 추가 냉기 피해로 획득	crafted.stat_1158842087
+armour	0	crafted	원소 피해의 9(7-11)%를 추가 냉기 피해로 획득	crafted.stat_1158842087
+armour	0	crafted	이동 속도 30% 증가	crafted.stat_2250533757
+armour	0	crafted	장착된 아이템의 효과 60% 증가	crafted.stat_2081918629
+armour	0	crafted	정신력 +13(10-15)	crafted.stat_3981240776
+armour	0	crafted	주문 치명타 명중 확률 51(47-53)% 증가	crafted.stat_737908626
+armour	0	desecrated	1(1-2)~3(3-4) 물리 가시 피해	desecrated.stat_2881298780
+armour	0	desecrated	공격 시 화염 피해 20(20-24)~36(33-36) 추가	desecrated.stat_1573130764
+armour	0	desecrated	기절 한계치 +82(64-94)	desecrated.stat_915769802
+armour	0	desecrated	냉기 및 카오스 저항 +15(13-17)%	desecrated.stat_3393628375
+armour	0	desecrated	냉기 및 카오스 저항 +17(13-17)%	desecrated.stat_3393628375
+armour	0	desecrated	냉기 저항 +32(31-35)%	desecrated.stat_4220027924
+armour	0	desecrated	냉기 저항 +45(41-45)%	desecrated.stat_4220027924
+armour	0	desecrated	마나 최대치 +151(150-164)	desecrated.stat_1050105434
+armour	0	desecrated	모든 소환수 스킬 레벨 +1	desecrated.stat_2162097452
+armour	0	desecrated	모든 저항 최대치 +1%	desecrated.stat_569299859
+armour	0	desecrated	민첩 +25(25-27)	desecrated.stat_3261801346
+armour	0	desecrated	방어도 +50(47-71)	desecrated.stat_3484657501
+armour	0	desecrated	방어도 60(56-67)% 증가	desecrated.stat_1062208444
+armour	0	desecrated	방어도 85(80-91)% 증가	desecrated.stat_1062208444
+armour	0	desecrated	방어도 99(92-100)% 증가	desecrated.stat_1062208444
+armour	0	desecrated	방어도 및 회피 100(92-100)% 증가	desecrated.stat_2451402625
+armour	0	desecrated	방어도의 +35(32-37)%가 원소 피해에도 적용	desecrated.stat_3362812763
+armour	0	desecrated	번개 저항 +21(21-25)%	desecrated.stat_1671376347
+armour	0	desecrated	번개 저항 +34(31-35)%	desecrated.stat_1671376347
+armour	0	desecrated	번개 저항 +40(36-40)%	desecrated.stat_1671376347
+armour	0	desecrated	생명력 최대치 +111(100-119)	desecrated.stat_3299347043
+armour	0	desecrated	생명력 최대치 +146(140-159)	desecrated.stat_3299347043
+armour	0	desecrated	생명력 최대치 +157(140-159)	desecrated.stat_3299347043
+armour	0	desecrated	생명력 최대치 +239(225-250)	desecrated.stat_3299347043
+armour	0	desecrated	에너지 보호막 최대치 +73(61-73)	desecrated.stat_4052037485
+armour	0	desecrated	이동 속도 25% 증가	desecrated.stat_2250533757
+armour	0	desecrated	저주 강도 12(8-16)% 증가	desecrated.stat_2353576063
+armour	0	desecrated	저주 활성화 속도 16(20-10)% 가속	desecrated.stat_1104825894
+armour	0	desecrated	정신력 +59(57-61)	desecrated.stat_3981240776
+armour	0	desecrated	화염 및 카오스 저항 +16(13-17)%	desecrated.stat_378817135
+armour	0	desecrated	화염 및 카오스 저항 +17(13-17)%	desecrated.stat_378817135
+armour	0	desecrated	화염 저항 +40(36-40)%	desecrated.stat_3372524247
+armour	0	desecrated	회피 +55(42-64)	desecrated.stat_53045048
+armour	0	desecrated	회피 및 에너지 보호막 110(101-110)% 증가	desecrated.stat_1999113824
+armour	0	desecrated	회피 및 에너지 보호막 36(33-38)% 증가	desecrated.stat_1999113824
+armour	0	enchant	번개 저항 +23(20-25)%	enchant.stat_1671376347
+armour	0	enchant	정신력 +27(20-30)	enchant.stat_3981240776
+armour	0	enchant	주문 피해 26(20-30)% 증가	enchant.stat_2974417149
+armour	0	explicit	1초마다 생명력 11.6 재생	explicit.stat_3325883026
+armour	0	explicit	1초마다 생명력 12.7 재생	explicit.stat_3325883026
+armour	0	explicit	25(24-35)~52(36-53) 물리 가시 피해	explicit.stat_2881298780
+armour	0	explicit	25(25-30)~38(35-40) 물리 가시 피해	explicit.stat_2881298780
+armour	0	explicit	6(5-7)~9(7-10) 물리 가시 피해	explicit.stat_2881298780
+armour	0	explicit	강철 손아귀	explicit.stat_3528245713
+armour	0	explicit	강철의 의지	explicit.stat_281311123
+armour	0	explicit	격노 1당 1초마다 1의 생명력 재생 제공	explicit.stat_990861711
+armour	0	explicit	격노 최대치 +18(15-20)	explicit.stat_1181501418
+armour	0	explicit	공격 속도 5% 증가	explicit.stat_681332047
+armour	0	explicit	공격 속도 5(4-6)% 증가	explicit.stat_681332047
+armour	0	explicit	공격 시 냉기 피해 15(14-15)~24(22-24) 추가	explicit.stat_4067062424
+armour	0	explicit	공격 시 냉기 피해 17(16-20)~29(25-31) 추가	explicit.stat_4067062424
+armour	0	explicit	공격 시 물리 피해 12(10-15)~18(18-26) 추가	explicit.stat_3032590688
+armour	0	explicit	공격 시 물리 피해 15(10-15)~18(18-26) 추가	explicit.stat_3032590688
+armour	0	explicit	공격 시 물리 피해 18(12-19)~32(22-32) 추가	explicit.stat_3032590688
+armour	0	explicit	공격 시 물리 피해 3(1-4)~10(8-12) 추가	explicit.stat_3032590688
+armour	0	explicit	공격 시 물리 피해 6(5-7)~9(9-13) 추가	explicit.stat_3032590688
+armour	0	explicit	공격 시 물리 피해 8(6-10)~15(12-17) 추가	explicit.stat_3032590688
+armour	0	explicit	공격 시 번개 피해 1~28 추가	explicit.stat_1754445556
+armour	0	explicit	공격 시 번개 피해 2(1-2)~43(41-47) 추가	explicit.stat_1754445556
+armour	0	explicit	공격 시 번개 피해 4(1-4)~71(60-71) 추가	explicit.stat_1754445556
+armour	0	explicit	공격 시 화염 피해 12(11-16)~21(21-26) 추가	explicit.stat_1573130764
+armour	0	explicit	공격 시 화염 피해 13(12-13)~19(18-20) 추가	explicit.stat_1573130764
+armour	0	explicit	공격 시 화염 피해 14(13-19)~29(27-32) 추가	explicit.stat_1573130764
+armour	0	explicit	공격 시 화염 피해 25(25-29)~43(37-45) 추가	explicit.stat_1573130764
+armour	0	explicit	기절 한계치 +108(100-150)	explicit.stat_915769802
+armour	0	explicit	기절 한계치 +120(95-136)	explicit.stat_915769802
+armour	0	explicit	기절 한계치 +128(95-136)	explicit.stat_915769802
+armour	0	explicit	기절 한계치 +149(100-150)	explicit.stat_915769802
+armour	0	explicit	기절 한계치 +280(254-304)	explicit.stat_915769802
+armour	0	explicit	기절 한계치 +324(305-352)	explicit.stat_915769802
+armour	0	explicit	기절 한계치 +44(30-49)	explicit.stat_915769802
+armour	0	explicit	기절 한계치 +58(40-60)	explicit.stat_915769802
+armour	0	explicit	기절 한계치 +9(6-11)	explicit.stat_915769802
+armour	0	explicit	냉기 저항 +24(21-25)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +26(26-30)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +27(26-30)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +32(31-35)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +34(31-35)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +37(36-40)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +38(36-40)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +39(36-40)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +40(36-40)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +42(41-45)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +44(41-45)%	explicit.stat_4220027924
+armour	0	explicit	냉기 저항 +45(41-45)%	explicit.stat_4220027924
+armour	0	explicit	능력치 요구사항 15% 감소	explicit.stat_3639275092
+armour	0	explicit	능력치 요구사항 25% 감소	explicit.stat_3639275092
+armour	0	explicit	능력치 요구사항 35% 감소	explicit.stat_3639275092
+armour	0	explicit	마나 재생 속도 39(30-39)% 증가	explicit.stat_789117908
+armour	0	explicit	마나 재생 속도 54(50-59)% 증가	explicit.stat_789117908
+armour	0	explicit	마나 최대치 +114(105-124)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +115(105-124)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +125	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +140(125-149)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +153(150-164)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +156	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +156(150-164)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +165	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +170	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +20(20-30)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +200	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +28(27-32)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +37(33-39)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +38(33-39)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +39(33-39)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +54(35-54)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +82(80-89)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +84(80-89)	explicit.stat_1050105434
+armour	0	explicit	마나 최대치 +95(90-104)	explicit.stat_1050105434
+armour	0	explicit	막기 확률 27(25-30)% 증가	explicit.stat_2481353198
+armour	0	explicit	막기 확률 30(25-30)% 증가	explicit.stat_2481353198
+armour	0	explicit	멸망의 속삭임	explicit.stat_3849554033
+armour	0	explicit	명중 시 29(20-30)%의 확률로 중독 유발	explicit.stat_795138349
+armour	0	explicit	명중을 튕겨냈을 때 약한 기절하지 않음	explicit.stat_2252419505
+armour	0	explicit	명중의 모든 피해가 중독 강도에 반영	explicit.stat_4012215578
+armour	0	explicit	모든 근접 스킬 레벨 +2	explicit.stat_9187492
+armour	0	explicit	모든 능력치 +10(10-15)	explicit.stat_1379411836
+armour	0	explicit	모든 소환수 스킬 레벨 +2	explicit.stat_2162097452
+armour	0	explicit	모든 스킬의 퀄리티 +4(2-5)%	explicit.stat_3655769732
+armour	0	explicit	모든 원소 저항 +10%	explicit.stat_2901986750
+armour	0	explicit	모든 원소 저항 최대치 +1%	explicit.stat_1978899297
+armour	0	explicit	모든 원소 저항 최대치 +2%	explicit.stat_1978899297
+armour	0	explicit	모든 주문 스킬 레벨 +1	explicit.stat_124131830
+armour	0	explicit	물리 공격 피해의 6.06(6-6.9)%를 생명력으로 흡수	explicit.stat_2557965901
+armour	0	explicit	물리 공격 피해의 9.51(9-9.9)%를 생명력으로 흡수	explicit.stat_2557965901
+armour	0	explicit	민첩 +12(10-20)	explicit.stat_3261801346
+armour	0	explicit	민첩 +24(21-24)	explicit.stat_3261801346
+armour	0	explicit	민첩 +32(31-33)	explicit.stat_3261801346
+armour	0	explicit	받는 물리 피해 6% 추가 감소	explicit.stat_3771516363	알려진 문제
+armour	0	explicit	받는 물리 피해 8% 추가 감소	explicit.stat_3771516363	알려진 문제
+armour	0	explicit	발견하는 아이템 희귀도 13(6-15)% 증가	explicit.stat_3917489142
+armour	0	explicit	발견하는 아이템 희귀도 16(15-18)% 증가	explicit.stat_3917489142
+armour	0	explicit	발견하는 아이템 희귀도 17(15-18)% 증가	explicit.stat_3917489142
+armour	0	explicit	발견하는 아이템 희귀도 18(15-18)% 증가	explicit.stat_3917489142
+armour	0	explicit	발견하는 아이템 희귀도 29% 증가	explicit.stat_3917489142
+armour	0	explicit	발견하는 아이템 희귀도 33% 증가	explicit.stat_3917489142
+armour	0	explicit	발견하는 아이템 희귀도 9(6-10)% 증가	explicit.stat_3917489142
+armour	0	explicit	방어도 +102(86-102)	explicit.stat_3484657501
+armour	0	explicit	방어도 +161(160-190)	explicit.stat_3484657501
+armour	0	explicit	방어도 +166(160-190)	explicit.stat_3484657501
+armour	0	explicit	방어도 +187(160-190)	explicit.stat_3484657501
+armour	0	explicit	방어도 +219(191-221)	explicit.stat_3484657501
+armour	0	explicit	방어도 +272(249-277)	explicit.stat_3484657501
+armour	0	explicit	방어도 +274(249-277)	explicit.stat_3484657501
+armour	0	explicit	방어도 +281(278-310)	explicit.stat_3484657501
+armour	0	explicit	방어도 +345	explicit.stat_3484657501
+armour	0	explicit	방어도 +49(40-60)	explicit.stat_3484657501
+armour	0	explicit	방어도 +82(72-85)	explicit.stat_3484657501
+armour	0	explicit	방어도 29(27-32)% 증가	explicit.stat_1062208444
+armour	0	explicit	방어도 40(39-42)% 증가	explicit.stat_1062208444
+armour	0	explicit	방어도 41(39-42)% 증가	explicit.stat_1062208444
+armour	0	explicit	방어도 79(68-79)% 증가	explicit.stat_1062208444
+armour	0	explicit	방어도 93(92-100)% 증가	explicit.stat_1062208444
+armour	0	explicit	방어도 및 에너지 보호막 87(80-91)% 증가	explicit.stat_3321629045
+armour	0	explicit	방어도 및 회피 100(92-100)% 증가	explicit.stat_2451402625
+armour	0	explicit	방어도 및 회피 107(100-150)% 증가	explicit.stat_2451402625
+armour	0	explicit	방어도 및 회피 113(100-150)% 증가	explicit.stat_2451402625
+armour	0	explicit	방어도 및 회피 22(21-26)% 증가	explicit.stat_2451402625
+armour	0	explicit	방어도 및 회피 49(43-55)% 증가	explicit.stat_2451402625
+armour	0	explicit	방어도 및 회피 94(92-100)% 증가	explicit.stat_2451402625
+armour	0	explicit	방어도의 +134(100-150)%가 원소 피해에도 적용	explicit.stat_3362812763
+armour	0	explicit	방어도의 +24(20-25)%가 원소 피해에도 적용	explicit.stat_3362812763
+armour	0	explicit	방어도의 +38(38-43)%가 원소 피해에도 적용	explicit.stat_3362812763
+armour	0	explicit	방어도의 +41(38-43)%가 원소 피해에도 적용	explicit.stat_3362812763
+armour	0	explicit	방어도의 +43(38-43)%가 원소 피해에도 적용	explicit.stat_3362812763
+armour	0	explicit	방어도의 +47(44-50)%가 원소 피해에도 적용	explicit.stat_3362812763
+armour	0	explicit	번개 저항 +18(16-20)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 +32(31-35)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 +33(31-35)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 +34(31-35)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 +35(31-35)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 +37(36-40)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 +39(36-40)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 +40(36-40)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 +41(41-45)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 +44(41-45)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 +45(41-45)%	explicit.stat_1671376347
+armour	0	explicit	번개 저항 최대치 +3%	explicit.stat_1011760251
+armour	0	explicit	생명력 최대치 +111(100-119)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +112(100-119)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +112(100-150)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +113(80-120)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +114(100-119)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +147(140-159)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +149(140-159)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +153(140-159)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +154(140-159)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +171(160-179)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +191(180-199)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +222(200-224)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +227(225-250)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +247(225-250)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +26(26-32)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +43(40-60)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +46(42-49)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +68(60-79)	explicit.stat_3299347043
+armour	0	explicit	생명력 최대치 +82(70-100)	explicit.stat_3299347043
+armour	0	explicit	시전 속도 10(7-10)% 증가	explicit.stat_2891184298
+armour	0	explicit	시전 속도 22(22-24)% 증가	explicit.stat_2891184298
+armour	0	explicit	시전 속도 23(22-24)% 증가	explicit.stat_2891184298
+armour	0	explicit	시전 속도 26(25-27)% 증가	explicit.stat_2891184298
+armour	0	explicit	에너지 보호막 100(92-100)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 125% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 139% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 142% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 35(33-38)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 36(33-38)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 39(39-42)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 41(39-42)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 42(39-42)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 57(56-67)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 68(68-79)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 73(68-79)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 74(68-79)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 85(80-91)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 91(80-91)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 93(50-100)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 93(92-100)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 95(92-100)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 98(92-100)% 증가	explicit.stat_4015621042
+armour	0	explicit	에너지 보호막 재충전 속도 20(20-23)% 증가	explicit.stat_2339757871
+armour	0	explicit	에너지 보호막 재충전 속도 22(20-23)% 증가	explicit.stat_2339757871
+armour	0	explicit	에너지 보호막 최대치 +22(22-25)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +23(22-25)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +38(36-41)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +52(48-60)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +53(48-60)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +55(48-60)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +59	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +62(61-73)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +69(61-73)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +72(61-73)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +73(61-73)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +75(74-80)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +77(74-80)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +79(74-80)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +85(81-90)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +89(81-90)	explicit.stat_4052037485
+armour	0	explicit	에너지 보호막 최대치 +95(91-96)	explicit.stat_4052037485
+armour	0	explicit	원소 상태 이상 유발 불가	explicit.stat_4056809290
+armour	0	explicit	이동 속도 20(15-20)% 증가	explicit.stat_2250533757
+armour	0	explicit	이동 속도 25% 증가	explicit.stat_2250533757
+armour	0	explicit	이동 속도 30% 증가	explicit.stat_2250533757
+armour	0	explicit	이동 속도 35% 증가	explicit.stat_2250533757
+armour	0	explicit	자신의 저항 최대치 78(75-80)%	explicit.stat_798767971
+armour	0	explicit	저주 스킬의 시전 속도 13(10-20)% 증가	explicit.stat_2378065031
+armour	0	explicit	저주의 활성화 지연시간 없음	explicit.stat_3751072557
+armour	0	explicit	적에게 명중당하면 격노 5 획득	explicit.stat_3292710273
+armour	0	explicit	적에게 치명타를 받으면 격노 30 획득	explicit.stat_1466716929
+armour	0	explicit	정신력 +44(43-46)	explicit.stat_3981240776
+armour	0	explicit	정신력 +61(57-61)	explicit.stat_3981240776
+armour	0	explicit	정지 상태일 때 주변에 신성화 지대 생성	explicit.stat_1736538865
+armour	0	explicit	정확도 +234(200-300)	explicit.stat_803737631
+armour	0	explicit	정확도 +323(237-346)	explicit.stat_803737631
+armour	0	explicit	주문 치명타 명중 확률 34(34-39)% 증가	explicit.stat_737908626
+armour	0	explicit	주문 치명타 명중 확률 45(40-46)% 증가	explicit.stat_737908626
+armour	0	explicit	주문 치명타 명중 확률 48(47-53)% 증가	explicit.stat_737908626
+armour	0	explicit	주문 치명타 명중 확률 54(54-59)% 증가	explicit.stat_737908626
+armour	0	explicit	주문 치명타 명중 확률 59(54-59)% 증가	explicit.stat_737908626
+armour	0	explicit	주문 치명타 피해 보너스 20(20-24)% 증가	explicit.stat_274716455
+armour	0	explicit	주문 피해 13(13-15)% 증폭	explicit.stat_3217704906
+armour	0	explicit	주문 피해 18(18-19)% 증폭	explicit.stat_3217704906
+armour	0	explicit	주문 피해 21(20-21)% 증폭	explicit.stat_3217704906
+armour	0	explicit	지능 +17(17-20)	explicit.stat_328541901
+armour	0	explicit	지능 +18(10-20)	explicit.stat_328541901
+armour	0	explicit	지능 +21(21-24)	explicit.stat_328541901
+armour	0	explicit	지능 +25(25-27)	explicit.stat_328541901
+armour	0	explicit	지능 +30(28-30)	explicit.stat_328541901
+armour	0	explicit	지능 +32(31-33)	explicit.stat_328541901
+armour	0	explicit	지능 +33(31-33)	explicit.stat_328541901
+armour	0	explicit	지능 +35(34-36)	explicit.stat_328541901
+armour	0	explicit	지능 +36(34-36)	explicit.stat_328541901
+armour	0	explicit	지능 +7(5-15)	explicit.stat_328541901
+armour	0	explicit	징표 스킬의 스킬 효과 지속시간 96(75-100)% 증가	explicit.stat_2594634307
+armour	0	explicit	처치한 적 하나당 마나 24(21-27) 획득	explicit.stat_1368271171
+armour	0	explicit	처치한 적 하나당 마나 41(36-45) 획득	explicit.stat_1368271171
+armour	0	explicit	처치한 적 하나당 생명력 59(54-68) 획득	explicit.stat_3695891184
+armour	0	explicit	추가 저주 1개 적용 가능	explicit.stat_30642521
+armour	0	explicit	치명타 명중 확률을 재판정할 수 없음	explicit.stat_4159551976
+armour	0	explicit	치명타 피해 보너스 250%	explicit.stat_2516303866	알려진 문제
+armour	0	explicit	치명타 확률 16(15-19)% 증가	explicit.stat_587431675
+armour	0	explicit	치명타 확률 23(20-30)% 증가	explicit.stat_587431675
+armour	0	explicit	카오스 저항 +19(16-19)%	explicit.stat_2923486259
+armour	0	explicit	카오스 저항 +22(20-23)%	explicit.stat_2923486259
+armour	0	explicit	카오스 저항 +23(20-23)%	explicit.stat_2923486259
+armour	0	explicit	카오스 저항 +26(24-27)%	explicit.stat_2923486259
+armour	0	explicit	투사체 속도 39(31-40)% 증가	explicit.stat_3759663284
+armour	0	explicit	튕겨내기로 방지하는 피해량 -10%	explicit.stat_3552135623	알려진 문제
+armour	0	explicit	포위된 것으로 간주되는 데 필요한 적의 수 3마리 감소	explicit.stat_2267564181
+armour	0	explicit	플라스크로 회복하는 생명력이 즉시 적용	explicit.stat_720388959
+armour	0	explicit	플라스크로 회복하는 생명력이 최대 생명력을 초과하여 넘칠 수 있음	explicit.stat_1245896889
+armour	0	explicit	플레이어에게 적용되는 냉각 지속시간 39(36-40)% 감소	explicit.stat_1874553720	알려진 문제
+armour	0	explicit	피해의 11(10-15)%를 추가 카오스 피해로 획득	explicit.stat_3398787959
+armour	0	explicit	화염 저항 +13(11-15)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +18(16-20)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +24(21-25)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +27(26-30)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +28(26-30)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +33(31-35)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +34(31-35)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +35(31-35)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +37(36-40)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +38(36-40)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +40(36-40)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +41(41-45)%	explicit.stat_3372524247
+armour	0	explicit	화염 저항 +44(41-45)%	explicit.stat_3372524247
+armour	0	explicit	회피 +200	explicit.stat_53045048
+armour	0	explicit	회피 +210(208-234)	explicit.stat_53045048
+armour	0	explicit	회피 +230(208-234)	explicit.stat_53045048
+armour	0	explicit	회피 +42(39-53)	explicit.stat_53045048
+armour	0	explicit	회피 +65(65-78)	explicit.stat_53045048
+armour	0	explicit	회피 +66(65-78)	explicit.stat_53045048
+armour	0	explicit	회피 +91(79-94)	explicit.stat_53045048
+armour	0	explicit	회피 114(80-120)% 증가	explicit.stat_124859000
+armour	0	explicit	회피 31(27-32)% 증가	explicit.stat_124859000
+armour	0	explicit	회피 42(39-42)% 증가	explicit.stat_124859000
+armour	0	explicit	회피 50% 감소	explicit.stat_124859000
+armour	0	explicit	회피 63(60-80)% 증가	explicit.stat_124859000
+armour	0	explicit	회피 71(68-79)% 증가	explicit.stat_124859000
+armour	0	explicit	회피 79(68-79)% 증가	explicit.stat_124859000
+armour	0	explicit	회피 및 에너지 보호막 40(39-42)% 증가	explicit.stat_1999113824
+armour	0	explicit	회피 및 에너지 보호막 50(30-50)% 증가	explicit.stat_1999113824
+armour	0	explicit	회피 및 에너지 보호막 93(92-100)% 증가	explicit.stat_1999113824
+armour	0	explicit	회피 및 에너지 보호막 97% 증가	explicit.stat_1999113824
+armour	0	explicit	회피 및 에너지 보호막 98(92-100)% 증가	explicit.stat_1999113824
+armour	0	explicit	회피의 10(8-11)%와 동일한 튕겨내기 평점 획득	explicit.stat_3033371881
+armour	0	explicit	회피의 19(18-20)%와 동일한 튕겨내기 평점 획득	explicit.stat_3033371881
+armour	0	explicit	회피의 21(21-23)%와 동일한 튕겨내기 평점 획득	explicit.stat_3033371881
+armour	0	explicit	회피의 22(21-23)%와 동일한 튕겨내기 평점 획득	explicit.stat_3033371881
+armour	0	explicit	회피의 23(21-23)%와 동일한 튕겨내기 평점 획득	explicit.stat_3033371881
+armour	0	explicit	회피의 25(24-26)%와 동일한 튕겨내기 평점 획득	explicit.stat_3033371881
+armour	0	explicit	회피의 52(40-60)%와 동일한 튕겨내기 평점 획득	explicit.stat_3033371881
+armour	0	explicit	힘 +100	explicit.stat_4080418644
+armour	0	explicit	힘 +27(25-27)	explicit.stat_4080418644
+armour	0	explicit	힘 +29(28-30)	explicit.stat_4080418644
+armour	0	explicit	힘 +31(31-33)	explicit.stat_4080418644
+armour	0	explicit	힘 +32(31-33)	explicit.stat_4080418644
+armour	0	explicit	힘 +6(5-8)	explicit.stat_4080418644
+armour	0	explicit	힘 +9(5-15)	explicit.stat_4080418644
+armour	0	fractured	공격 시 물리 피해 8(6-10)~17(12-17) 추가	fractured.stat_3032590688
+armour	0	fractured	냉각에 면역	fractured.stat_3510243006
+armour	0	fractured	냉기 저항 +29(26-30)%	fractured.stat_4220027924
+armour	0	fractured	냉기 저항 +45(41-45)%	fractured.stat_4220027924
+armour	0	fractured	동결될 수 없음	fractured.stat_876831634
+armour	0	fractured	마나 최대치 +113(105-124)	fractured.stat_1050105434
+armour	0	fractured	민첩 +27(25-27)	fractured.stat_3261801346
+armour	0	fractured	발견하는 아이템 희귀도 17(15-18)% 증가	fractured.stat_3917489142
+armour	0	fractured	방어도 +95(76-95)	fractured.stat_3484657501
+armour	0	fractured	방어도 40(39-42)% 증가	fractured.stat_1062208444
+armour	0	fractured	에너지 보호막 40(39-42)% 증가	fractured.stat_4015621042
+armour	0	fractured	에너지 보호막 90(80-91)% 증가	fractured.stat_4015621042
+armour	0	fractured	에너지 보호막 93(92-100)% 증가	fractured.stat_4015621042
+armour	0	fractured	에너지 보호막 최대치 +30(26-30)	fractured.stat_4052037485
+armour	0	fractured	재사용 대기시간 회복 속도 21(20-30)% 증가	fractured.stat_1004011302
+armour	0	fractured	정신력 +60(57-61)	fractured.stat_3981240776
+armour	0	fractured	주문 치명타 명중 확률 47(47-53)% 증가	fractured.stat_737908626
+armour	0	fractured	치명타 확률 25(22-27)% 증가	fractured.stat_587431675
+armour	0	fractured	플레이어에게 적용되는 중독 지속시간 47% 감소	fractured.stat_3301100256
+armour	0	fractured	화염 저항 +22(21-25)%	fractured.stat_3372524247
+armour	0	fractured	화염 저항 +34(31-35)%	fractured.stat_3372524247
+armour	0	fractured	화염 저항 +36(36-40)%	fractured.stat_3372524247
+armour	0	implicit	1초마다 생명력의 2.37% 재생	implicit.stat_836936635
+armour	0	implicit	공물 스킬의 버프 효과 27(20-30)% 증가	implicit.stat_3191479793
+armour	0	implicit	모든 타락한 스킬 젬 레벨 +1	implicit.stat_2251279027
+armour	0	implicit	에너지 보호막 재충전 속도 20(20-25)% 증가	implicit.stat_2339757871
+armour	0	implicit	은신 돌입 시 순풍 1 획득	implicit.stat_3863309166
+armour	0	implicit	이동 속도 5% 증가	implicit.stat_2250533757
+armour	0	implicit	적에게 명중당할 시 해당 적 위협	implicit.stat_2163604775
+armour	1	desecrated	공격 속도 10(8-10)% 증가	desecrated.stat_681332047
+armour	1	desecrated	공격 속도 16(14-16)% 증가	desecrated.stat_681332047
+armour	1	desecrated	공격 시 번개 피해 1~15 추가	desecrated.stat_1754445556
+armour	1	desecrated	공격 시 화염 피해 16(11-16)~21(21-26) 추가	desecrated.stat_1573130764
+armour	1	desecrated	공격 치명타 명중 확률 19(15-19)% 증가	desecrated.stat_2194114101
+armour	1	desecrated	모든 투사체 스킬 레벨 +1	desecrated.stat_1202301673
+armour	1	desecrated	스킬의 마나 소모의 12(10-14)%가 생명력 소모로 전환	desecrated.stat_2480498143
+armour	1	desecrated	투사체 속도 31(31-35)% 증가	desecrated.stat_3759663284
+armour	1	desecrated	투사체 속도 37(36-40)% 증가	desecrated.stat_3759663284
+armour	1	desecrated	활 공격 시 추가 투사체를 발사할 초과 확률 +25(25-40)%	desecrated.stat_2463230181
+armour	1	desecrated	활 스킬로 주는 피해 40(36-40)% 증가	desecrated.stat_1241625305
+armour	1	enchant	대상을 관통할 초과 확률 +28(20-30)%	enchant.stat_2321178454
+armour	1	explicit	공격 속도 14(14-16)% 증가	explicit.stat_681332047
+armour	1	explicit	공격 속도 15(14-16)% 증가	explicit.stat_681332047
+armour	1	explicit	공격 시 냉기 피해 19(16-20)~30(25-31) 추가	explicit.stat_4067062424
+armour	1	explicit	공격 시 물리 피해 10(10-15)~21(18-26) 추가	explicit.stat_3032590688
+armour	1	explicit	공격 시 물리 피해 10(7-11)~20(14-20) 추가	explicit.stat_3032590688
+armour	1	explicit	공격 시 물리 피해 13(12-19)~25(22-32) 추가	explicit.stat_3032590688
+armour	1	explicit	공격 시 물리 피해 5(5-7)~9(9-13) 추가	explicit.stat_3032590688
+armour	1	explicit	공격 시 물리 피해 6(5-7)~11(9-13) 추가	explicit.stat_3032590688
+armour	1	explicit	공격 시 물리 피해 7(6-10)~15(12-17) 추가	explicit.stat_3032590688
+armour	1	explicit	공격 시 번개 피해 1(1-3)~49(48-59) 추가	explicit.stat_1754445556
+armour	1	explicit	공격 시 번개 피해 1~25 추가	explicit.stat_1754445556
+armour	1	explicit	공격 시 번개 피해 1~31 추가	explicit.stat_1754445556
+armour	1	explicit	공격 시 번개 피해 2(1-2)~35(33-40) 추가	explicit.stat_1754445556
+armour	1	explicit	공격 시 번개 피해 3(1-3)~55(48-59) 추가	explicit.stat_1754445556
+armour	1	explicit	공격 시 번개 피해 3(1-3)~59(48-59) 추가	explicit.stat_1754445556
+armour	1	explicit	공격 시 화염 피해 13(11-16)~22(21-26) 추가	explicit.stat_1573130764
+armour	1	explicit	공격 치명타 명중 확률 27(25-29)% 증가	explicit.stat_2194114101
+armour	1	explicit	공격 치명타 명중 확률 33(30-34)% 증가	explicit.stat_2194114101
+armour	1	explicit	공격 치명타 명중 확률 37(35-38)% 증가	explicit.stat_2194114101
+armour	1	explicit	공격 치명타 명중 확률 38(35-38)% 증가	explicit.stat_2194114101
+armour	1	explicit	공격 피해의 치명타 피해 보너스 32(30-34)% 증가	explicit.stat_3714003708
+armour	1	explicit	공격 피해의 치명타 피해 보너스 34(30-34)% 증가	explicit.stat_3714003708
+armour	1	explicit	공격 피해의 치명타 피해 보너스 36(35-39)% 증가	explicit.stat_3714003708
+armour	1	explicit	대상을 관통할 초과 확률 +23(21-23)%	explicit.stat_2321178454
+armour	1	explicit	모든 투사체 스킬 레벨 +1	explicit.stat_1202301673
+armour	1	explicit	민첩 +22(21-24)	explicit.stat_3261801346
+armour	1	explicit	처치한 적 하나당 마나 10(10-14) 획득	explicit.stat_1368271171
+armour	1	explicit	처치한 적 하나당 생명력 38(29-40) 획득	explicit.stat_3695891184
+armour	1	explicit	처치한 적 하나당 생명력 43(41-53) 획득	explicit.stat_3695891184
+armour	1	explicit	투사체 속도 31(31-35)% 증가	explicit.stat_3759663284
+armour	1	explicit	투사체 속도 32(31-35)% 증가	explicit.stat_3759663284
+armour	1	explicit	투사체 속도 40(36-40)% 증가	explicit.stat_3759663284
+armour	1	explicit	활 스킬로 주는 피해 35(31-35)% 증가	explicit.stat_1241625305
+armour	1	explicit	활 스킬로 주는 피해 37(36-40)% 증가	explicit.stat_1241625305
+armour	1	explicit	활 스킬로 주는 피해 39(36-40)% 증가	explicit.stat_1241625305
+armour	1	explicit	활 스킬로 주는 피해 41(41-45)% 증가	explicit.stat_1241625305
+armour	1	explicit	활 스킬로 주는 피해 43(41-45)% 증가	explicit.stat_1241625305
+armour	1	explicit	활 스킬로 주는 피해 44(41-45)% 증가	explicit.stat_1241625305
+armour	1	fractured	공격 속도 16(14-16)% 증가	fractured.stat_681332047
+armour	1	fractured	공격 치명타 명중 확률 31(30-34)% 증가	fractured.stat_2194114101
+armour	1	fractured	대상을 관통할 초과 확률 +26(24-26)%	fractured.stat_2321178454
+armour	1	implicit	공격 속도 10(7-10)% 증가	implicit.stat_681332047
+armour	1	implicit	공격 속도 9(7-10)% 증가	implicit.stat_681332047
+armour	1	implicit	공격 치명타 명중 확률 25(20-30)% 증가	implicit.stat_2194114101
+armour	1	implicit	공격 치명타 명중 확률 26(20-30)% 증가	implicit.stat_2194114101
+armour	1	implicit	공격 치명타 명중 확률 27(20-30)% 증가	implicit.stat_2194114101
+armour	1	implicit	대상을 관통할 초과 확률 +100%	implicit.stat_2321178454
+armour	1	implicit	플레이어가 유발하는 중독의 강도 15(15-25)% 증가	implicit.stat_2487305362
+armour	1	implicit	화살 속도 22(20-30)% 증가	implicit.stat_1207554355
+armour	1	implicit	화살 속도 24(20-30)% 증가	implicit.stat_1207554355
+jewel	0	explicit	기절 축적 16(12-18)% 증가	explicit.stat_239367161
+jewel	0	explicit	냉기 피해 9(8-12)% 증가	explicit.stat_3291658075
+jewel	0	explicit	모래 원반의 효과 범위 6(4-6)% 증가	explicit.stat_1876670776
+jewel	0	explicit	반경 내 소형 패시브 스킬 효과 24(16-24)% 증가	explicit.stat_1060572482
+jewel	0	explicit	반경 내 소형 패시브 스킬이 감전 확률 2(2-3)% 증가도 부여	explicit.stat_1039268420
+jewel	0	explicit	반경 내 소형 패시브 스킬이 매복 스킬의 피해 2(2-3)% 증가도 부여	explicit.stat_1202697865
+jewel	0	explicit	반경 내 소형 패시브 스킬이 번개 피해 2(1-2)% 증가도 부여	explicit.stat_2768899959
+jewel	0	explicit	반경 내 소형 패시브 스킬이 생명력 흡수량 3(2-3)% 증가도 부여	explicit.stat_3666476747
+jewel	0	explicit	반경 내 소형 패시브 스킬이 소환수 모든 원소 저항 +1(1-2)%도 부여	explicit.stat_3225608889
+jewel	0	explicit	반경 내 소형 패시브 스킬이 카오스 피해 2(1-2)% 증가도 부여	explicit.stat_1309799717
+jewel	0	explicit	반경 내 소형 패시브 스킬이 토템 피해 3(2-3)% 증가도 부여	explicit.stat_2108821127
+jewel	0	explicit	반경 내 소형 패시브 스킬이 피해가 화염 저항 2(1-2)% 관통도 부여	explicit.stat_1432756708
+jewel	0	explicit	반경 내 소형 패시브 스킬이 함성 속도 2(2-3)% 증가도 부여	explicit.stat_1602294220
+jewel	0	explicit	반경 내 소형 패시브 스킬이 함성 속도 3(2-3)% 증가도 부여	explicit.stat_1602294220
+jewel	0	explicit	반경 내 주요 패시브 스킬이 3%의 초과 확률로 추가 꿰뚫기 1개 추출도 부여	explicit.stat_3121643068
+jewel	0	explicit	반경 내 주요 패시브 스킬이 막기 확률 2(1-3)% 증가도 부여	explicit.stat_3821543413
+jewel	0	explicit	반경 내 주요 패시브 스킬이 막기 확률 3(1-3)% 증가도 부여	explicit.stat_3821543413
+jewel	0	explicit	반경 내 주요 패시브 스킬이 생명력 재생 속도 4(3-5)% 증가도 부여	explicit.stat_1185341308
+jewel	0	explicit	반경 내 주요 패시브 스킬이 소환수의 치명타 명중 확률 6(6-9)% 증가도 부여	explicit.stat_3628935286
+jewel	0	explicit	반경 내 주요 패시브 스킬이 에너지 보호막 재충전 시작 속도 5(5-7)% 가속도 부여	explicit.stat_3394832998
+jewel	0	explicit	반경 내 주요 패시브 스킬이 플레이어가 유발하는 출혈의 강도 6(4-6)% 증가도 부여	explicit.stat_391602279
+jewel	0	explicit	반경이 중형으로 업그레이드	explicit.stat_3891355829|1
+jewel	0	explicit	방어도 18(12-18)% 증가	explicit.stat_2866361420	알려진 문제
+jewel	0	explicit	생명력 재생 속도 8(6-9)% 증가	explicit.stat_44972811
+jewel	0	explicit	소환수 최대 생명력 8(8-12)% 증가	explicit.stat_770672621
+jewel	0	explicit	소환수가 주는 피해 9(8-12)% 증가	explicit.stat_1589917703
+jewel	0	explicit	소환수의 공격 및 시전 속도 3(2-4)% 증가	explicit.stat_3091578504
+jewel	0	explicit	인화성 강도 15(12-18)% 증가	explicit.stat_2968503605
+jewel	0	explicit	철퇴의 기절 축적 24(16-24)% 증가	explicit.stat_872504239
+jewel	0	explicit	치명타 피해 보너스 12(12-18)% 증가	explicit.stat_3556824919
+jewel	0	explicit	치명타 피해 보너스 14(12-18)% 증가	explicit.stat_3556824919
+jewel	0	explicit	플레이어가 유발하는 상태 이상의 강도 10(8-12)% 증가	explicit.stat_1303248024
+jewel	0	explicit	피해가 냉기 저항 6(6-9)% 관통	explicit.stat_3417711605
+jewel	0	explicit	형태 변환 상태일 때 피해 12(5-15)% 증가	explicit.stat_2440073079
+jewel	0	explicit	화염 피해 12(8-12)% 증가	explicit.stat_3962278098
+jewel	0	explicit	화염 피해 9(8-12)% 증가	explicit.stat_3962278098
+map	0	explicit	몬스터 피해 19(15-19)% 증가	explicit.stat_1890519597
+map	0	explicit	몬스터 피해가 12(12-14)%의 원소 저항 관통	explicit.stat_1898978455
+map	0	explicit	몬스터가 명중 시 17(15-20)%의 확률로 출혈 유발	explicit.stat_2506820610
+map	0	explicit	몬스터가 명중 시 29(27-33)%의 확률로 중독 유발	explicit.stat_95221307
+map	0	explicit	몬스터가 명중 시 30(27-33)%의 확률로 중독 유발	explicit.stat_95221307
+map	0	explicit	몬스터가 명중 시 33(27-33)%의 확률로 중독 유발	explicit.stat_95221307
+map	0	explicit	몬스터가 장갑을 두른 몬스터	explicit.stat_2539290279
+map	0	explicit	몬스터가 준 물리 피해의 25(25-30)%와 동일한 방어구 파괴	explicit.stat_1879340377
+map	0	explicit	몬스터가 준 물리 피해의 26(25-30)%와 동일한 방어구 파괴	explicit.stat_1879340377
+map	0	explicit	몬스터가 최대 생명력의 23(12-25)%를 추가 에너지 보호막 최대치로 획득	explicit.stat_2887760183
+map	0	explicit	몬스터가 치명타 명중으로 받는 추가 피해 27(26-30)% 감소	explicit.stat_337935900	알려진 문제
+map	0	explicit	몬스터가 치명타 명중으로 받는 추가 피해 30(26-30)% 감소	explicit.stat_337935900	알려진 문제
+map	0	explicit	몬스터가 피해의 15(15-19)%를 추가 번개 피해로 줌	explicit.stat_512071314
+map	0	explicit	몬스터가 피해의 15(15-19)%를 추가 카오스 피해로 줌	explicit.stat_2200661314
+map	0	explicit	몬스터가 피해의 16(15-19)%를 추가 카오스 피해로 줌	explicit.stat_2200661314
+map	0	explicit	몬스터가 피해의 16(15-19)%를 추가 화염 피해로 줌	explicit.stat_92381065
+map	0	explicit	몬스터가 피해의 18(15-19)%를 추가 카오스 피해로 줌	explicit.stat_2200661314
+map	0	explicit	몬스터가 피해의 19(15-19)%를 추가 카오스 피해로 줌	explicit.stat_2200661314
+map	0	explicit	몬스터가 회피하는 몬스터	explicit.stat_2570249991
+map	0	explicit	몬스터의 공격, 시전 및 이동 속도 11(10-15)% 증가	explicit.stat_3909654181
+map	0	explicit	몬스터의 공격, 시전 및 이동 속도 13(10-15)% 증가	explicit.stat_3909654181
+map	0	explicit	몬스터의 공격, 시전 및 이동 속도 14(10-15)% 증가	explicit.stat_3909654181
+map	0	explicit	몬스터의 기절 축적 90(90-100)% 증가	explicit.stat_115425161
+map	0	explicit	몬스터의 기절 축적 93(90-100)% 증가	explicit.stat_115425161
+map	0	explicit	몬스터의 기절 축적 97(90-100)% 증가	explicit.stat_115425161
+map	0	explicit	몬스터의 기절 한계치 61(60-69)% 증가	explicit.stat_4101943684
+map	0	explicit	몬스터의 기절 한계치 67(60-69)% 증가	explicit.stat_4101943684
+map	0	explicit	몬스터의 상태 이상 한계치 72(70-79)% 증가	explicit.stat_1994551050
+map	0	explicit	몬스터의 상태 이상 한계치 73(70-79)% 증가	explicit.stat_1994551050
+map	0	explicit	몬스터의 생명력 21(20-25)% 증폭	explicit.stat_95249895
+map	0	explicit	몬스터의 원소 저항 +30(30-34)%	explicit.stat_1054098949
+map	0	explicit	몬스터의 원소 저항 +33(30-34)%	explicit.stat_1054098949
+map	0	explicit	몬스터의 정확도 33(30-40)% 증가	explicit.stat_1588049749
+map	0	explicit	몬스터의 치명타 명중 확률 209(200-240)% 증가	explicit.stat_2753083623
+map	0	explicit	몬스터의 치명타 명중 확률 211(200-240)% 증가	explicit.stat_2753083623
+map	0	explicit	몬스터의 치명타 명중 확률 215(200-240)% 증가	explicit.stat_2753083623
+map	0	explicit	몬스터의 치명타 명중 확률 225(200-240)% 증가	explicit.stat_2753083623
+map	0	explicit	몬스터의 치명타 피해 보너스 +22(21-25)%	explicit.stat_57326096
+map	0	explicit	몬스터의 치명타 피해 보너스 +23(21-25)%	explicit.stat_57326096
+map	0	explicit	몬스터의 치명타 피해 보너스 +24(21-25)%	explicit.stat_57326096
+map	0	explicit	몬스터의 치명타 피해 보너스 +25(21-25)%	explicit.stat_57326096
+map	0	explicit	몬스터의 효율 14(10-15)% 증가	explicit.stat_2065500219
+map	0	explicit	베리시움 유적의 몬스터가 떨어뜨리는 베리시움 23(15-25)% 증가	explicit.stat_3520418269
+map	0	explicit	지도 내 의식 제단에서 희생되는 몬스터가 주는 공물 점수 26(18-30)% 증가	explicit.stat_159726667
+map	0	explicit	지도 내 탐험 폭발물 효과 범위 10(5-10)% 증가	explicit.stat_3039133122
+map	0	explicit	지도 내 탐험 폭발물 효과 범위 6(5-10)% 증가	explicit.stat_3039133122
+map	0	explicit	지도 내 탐험에 베리시움 보초 1(1-2)마리 추가 등장	explicit.stat_1109460697
+map	0	explicit	지도에 성소가 등장할 확률 85(70-100)% 증가	explicit.stat_689816330
+map	0	explicit	지도에 소환의 원 1개 추가 등장	explicit.stat_2839545956
+map	0	explicit	지도에 아즈메리 혼백이 등장할 확률 71(70-100)% 증가	explicit.stat_3815617979
+map	0	explicit	지도에서 발견하는 아이템 희귀도 12(8-12)% 증가	explicit.stat_2306002879
+map	0	explicit	지도에서 발견하는 아이템 희귀도 9(8-12)% 증가	explicit.stat_2306002879
+map	0	explicit	지도의 몬스터 희귀도 19(15-20)% 증가	explicit.stat_4142653832
+map	0	explicit	지역에 점화 지대 존재	explicit.stat_133340941
+map	0	explicit	지역이 원소 약화 저주에 걸림	explicit.stat_554690751
+map	0	explicit	플레이어 저항 최대치 -7%	explicit.stat_3376488707
+map	0	explicit	플레이어의 생명력 및 에너지 보호막 회복 속도 37(40-36)% 감폭	explicit.stat_4181072906	알려진 문제
+map	0	explicit	플레이어의 재사용 대기시간 회복 속도 25% 감폭	explicit.stat_941368244
+map	0	explicit	플레이어의 재사용 대기시간 회복 속도 27% 감폭	explicit.stat_941368244
+map	0	explicit	플레이어의 플라스크 충전량 30(35-30)% 감소	explicit.stat_2549889921	알려진 문제
+map	0	explicit	플레이어의 플라스크 충전량 34(35-30)% 감소	explicit.stat_2549889921	알려진 문제
+map	0	implicit	지도에 의식 제단 추가\n잔여 사용 횟수 10회	implicit.stat_3166002380
+map	0	implicit	지도에 칼구르 탐험 1개 추가\n잔여 사용 횟수 10회	implicit.stat_1714888636
+weapon	0	crafted	공격 속도 23(23-25)% 증가	crafted.stat_210067635
+weapon	0	crafted	공격 속도 24(23-25)% 증가	crafted.stat_210067635
+weapon	0	crafted	공격 속도 25(23-25)% 증가	crafted.stat_210067635
+weapon	0	crafted	모든 공격 스킬 레벨 +2	crafted.stat_3035140377
+weapon	0	crafted	모든 공격 스킬 레벨 +3	crafted.stat_3035140377
+weapon	0	crafted	물리 피해 22(21-32)~44(36-54) 추가	crafted.stat_1940865751
+weapon	0	crafted	물리 피해 23(16-24)~39(28-42) 추가	crafted.stat_1940865751
+weapon	0	crafted	물리 피해 23(21-32)~50(36-54) 추가	crafted.stat_1940865751
+weapon	0	crafted	물리 피해 25(21-32)~39(36-54) 추가	crafted.stat_1940865751
+weapon	0	crafted	물리 피해 30(21-32)~54(36-54) 추가	crafted.stat_1940865751
+weapon	0	crafted	화염 피해 61(51-64)~94(77-98) 추가	crafted.stat_709508406
+weapon	0	desecrated	공격 속도 10(8-10)% 증가	desecrated.stat_210067635
+weapon	0	desecrated	공격 속도 12(12-18)% 증가	desecrated.stat_210067635
+weapon	0	desecrated	공격 속도 13(11-13)% 증가	desecrated.stat_210067635
+weapon	0	desecrated	공격 속도 14(12-18)% 증가	desecrated.stat_210067635
+weapon	0	desecrated	공격 속도 15% 감소	desecrated.stat_210067635
+weapon	0	desecrated	공격 속도 16(14-16)% 증가	desecrated.stat_210067635
+weapon	0	desecrated	공격 속도 17(12-18)% 증가	desecrated.stat_210067635
+weapon	0	desecrated	냉기 피해 19(17-20)~31(26-32) 추가	desecrated.stat_1037193709
+weapon	0	desecrated	냉기 피해 49(42-53)~69(64-81) 추가	desecrated.stat_1037193709
+weapon	0	desecrated	냉기 피해 88(77-98)~126(115-148) 추가	desecrated.stat_1037193709
+weapon	0	desecrated	물리 피해 113(110-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 122(110-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 123(110-134)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 125(110-134)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 131(110-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 134(110-134)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 136(110-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 137(110-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 139(110-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 142(110-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 146(135-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 149(110-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 150(110-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 150(135-154)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 166(155-169)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 19(17-27)~33(30-45) 추가	desecrated.stat_1940865751
+weapon	0	desecrated	물리 피해 234% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	물리 피해 3(2-3)~6(5-7) 추가	desecrated.stat_1940865751
+weapon	0	desecrated	물리 피해 66(65-84)% 증가	desecrated.stat_1509134228
+weapon	0	desecrated	반려수의 공격 속도 14(12-18)% 증가	desecrated.stat_666077204
+weapon	0	desecrated	반려수의 공격 속도 15(12-18)% 증가	desecrated.stat_666077204
+weapon	0	desecrated	반려수의 공격 속도 17(12-18)% 증가	desecrated.stat_666077204
+weapon	0	desecrated	반려수의 공격 속도 18(12-18)% 증가	desecrated.stat_666077204
+weapon	0	desecrated	번개 피해 7(1-12)~207(202-234) 추가	desecrated.stat_3336890334
+weapon	0	desecrated	스킬의 정신력 점유 효율 6(5-10)% 증가	desecrated.stat_53386210
+weapon	0	desecrated	스킬의 정신력 점유 효율 7(5-10)% 증가	desecrated.stat_53386210
+weapon	0	desecrated	유발하는 기절 축적 28(21-30)% 증가	desecrated.stat_791928121
+weapon	0	desecrated	유탄이 22(15-25)%의 확률로 한 번 더 작동	desecrated.stat_538981065
+weapon	0	desecrated	적에게 적용되는 피해를 주는 상태 이상의 지속시간 30(20-30)% 증가	desecrated.stat_1829102168
+weapon	0	desecrated	정확도 +186(175-200)	desecrated.stat_691932474
+weapon	0	desecrated	치명타 피해 보너스 +25(23-25)%	desecrated.stat_2694482655
+weapon	0	desecrated	치명타 확률 12(10-16)% 증가	desecrated.stat_2375316951
+weapon	0	desecrated	화염 피해 46(36-49)~61(54-74) 추가	desecrated.stat_709508406
+weapon	0	desecrated	화염 피해 60(51-64)~94(77-98) 추가	desecrated.stat_709508406
+weapon	0	desecrated	화염 피해 78(62-85)~124(101-129) 추가	desecrated.stat_709508406
+weapon	0	enchant	냉기 피해 12(11-17)~26(18-26) 추가	enchant.stat_1037193709
+weapon	0	enchant	모든 냉기 주문 스킬 레벨 +1	enchant.stat_2254480358
+weapon	0	enchant	번개 피해 2(1-2)~32(29-43) 추가	enchant.stat_3336890334
+weapon	0	enchant	번개 피해 3(1-3)~57(41-61) 추가	enchant.stat_3336890334
+weapon	0	enchant	치명타 피해 보너스 +10(5-10)%	enchant.stat_2694482655
+weapon	0	enchant	치명타 피해 보너스 +8(5-10)%	enchant.stat_2694482655
+weapon	0	enchant	치명타 피해 보너스 +9(5-10)%	enchant.stat_2694482655
+weapon	0	explicit	4초마다 접근 범위 내에 신성성의 조각 1개 생성	explicit.stat_891466814
+weapon	0	explicit	곰 스킬이 물리 피해의 80%를 화염 피해로 전환	explicit.stat_4287372938
+weapon	0	explicit	공격 사용 시 생명력 최대치의 8%와 동일한 물리 피해를 받음\n이렇게 받은 물리 피해가 혈액상실 유발	explicit.stat_3895681968
+weapon	0	explicit	공격 속도 10(8-12)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 14(11-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 15% 감소	explicit.stat_210067635
+weapon	0	explicit	공격 속도 15(11-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 15(12-22)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 15(8-14)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 16% 감소	explicit.stat_210067635
+weapon	0	explicit	공격 속도 16(10-20)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 16(11-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 17% 감소	explicit.stat_210067635
+weapon	0	explicit	공격 속도 17(10-20)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 17(11-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 17(13-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 17(14-22)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 18(13-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 18(14-22)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 18(17-19)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 19(13-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 19(17-19)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 20% 감소	explicit.stat_210067635
+weapon	0	explicit	공격 속도 20(13-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 21(13-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 21(20-22)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 22(11-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 22(13-18)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 23(23-25)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 24(23-25)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 25(23-25)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 26(26-28)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 28(26-28)% 증가	explicit.stat_210067635
+weapon	0	explicit	공격 속도 35% 감소	explicit.stat_210067635
+weapon	0	explicit	권능 충전 최대치 +1	explicit.stat_227523295
+weapon	0	explicit	권능 충전 하나당 모든 원소 저항 -10%	explicit.stat_2593644209
+weapon	0	explicit	냉기 피해 108(102-114)~160(154-173) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 108(102-114)~173(154-173) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 114(102-114)~173(154-173) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 17(17-20)~30(26-32) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 18(17-20)~28(26-32) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 24(23-28)~35(35-43) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 29(22-29)~36(34-44) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 30(35-53)~65(65-80) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 37(31-38)~59(47-59) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 38(29-40)~51(45-61) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 47(42-53)~75(64-81) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 50(42-53)~68(64-81) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 62(55-69)~95(83-106) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 63(55-74)~84(84-111) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 68(55-69)~97(83-106) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 73(72-81)~121(110-123) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 74(55-74)~92(84-111) 추가	explicit.stat_1037193709
+weapon	0	explicit	냉기 피해 98(77-98)~138(115-148) 추가	explicit.stat_1037193709
+weapon	0	explicit	늑대인간 및 얼음 파편 스킬로 주는 피해의 100%를 번개 피해로 전환	explicit.stat_4158776678
+weapon	0	explicit	늑대인간 및 얼음 파편 스킬로 주는 피해의 105%를 번개 피해로 전환	explicit.stat_4158776678
+weapon	0	explicit	늑대인간 및 얼음 파편 스킬로 주는 피해의 116%를 번개 피해로 전환	explicit.stat_4158776678
+weapon	0	explicit	늑대인간 및 얼음 파편 스킬로 주는 피해의 120%를 번개 피해로 전환	explicit.stat_4158776678
+weapon	0	explicit	늑대인간 및 얼음 파편 스킬로 주는 피해의 79%를 번개 피해로 전환	explicit.stat_4158776678
+weapon	0	explicit	늑대인간 및 얼음 파편 스킬로 주는 피해의 80%를 번개 피해로 전환	explicit.stat_4158776678
+weapon	0	explicit	늑대인간 및 얼음 파편 스킬로 주는 피해의 86%를 번개 피해로 전환	explicit.stat_4158776678
+weapon	0	explicit	늑대인간 및 얼음 파편 스킬로 주는 피해의 89%를 번개 피해로 전환	explicit.stat_4158776678
+weapon	0	explicit	능력치 요구사항 20% 감소	explicit.stat_3639275092
+weapon	0	explicit	능력치 요구사항 25% 감소	explicit.stat_3639275092
+weapon	0	explicit	능력치 요구사항 30% 감소	explicit.stat_3639275092
+weapon	0	explicit	능력치 요구사항 35% 감소	explicit.stat_3639275092
+weapon	0	explicit	마나 최대치 +136(100-150)	explicit.stat_1050105434
+weapon	0	explicit	명중 시 77(1-100)%의 확률로 번개 노출 유발	explicit.stat_4265906483
+weapon	0	explicit	명중의 번개 피해가 전기 처형 축적에 반영	explicit.stat_1017648537
+weapon	0	explicit	명중의 원소 피해가 인화성 및 점화와 냉각의 강도, 동결 축적, 감전 확률에 반영	explicit.stat_2678924815
+weapon	0	explicit	명중한 적 하나당 생명력 2 획득	explicit.stat_821021828
+weapon	0	explicit	명중한 적 하나당 생명력 4 획득	explicit.stat_821021828
+weapon	0	explicit	명중한 적 하나당 생명력 5 획득	explicit.stat_821021828
+weapon	0	explicit	모든 근접 스킬 레벨 +2	explicit.stat_9187492
+weapon	0	explicit	모든 근접 스킬 레벨 +2(2-3)	explicit.stat_9187492
+weapon	0	explicit	모든 근접 스킬 레벨 +3(2-3)	explicit.stat_9187492
+weapon	0	explicit	모든 근접 스킬 레벨 +4	explicit.stat_9187492
+weapon	0	explicit	모든 번개 스킬 레벨 +2(2-4)	explicit.stat_1147690586
+weapon	0	explicit	모든 주문 스킬 레벨 +3	explicit.stat_124131830
+weapon	0	explicit	모든 투사체 스킬 레벨 +4	explicit.stat_1202301673
+weapon	0	explicit	모든 투사체 스킬 레벨 +5	explicit.stat_1202301673
+weapon	0	explicit	물리 공격 피해의 6.52(6-6.9)%를 생명력으로 흡수	explicit.stat_55876295
+weapon	0	explicit	물리 공격 피해의 6.75(6-6.9)%를 마나로 흡수	explicit.stat_669069897
+weapon	0	explicit	물리 공격 피해의 7.61(7-7.9)%를 마나로 흡수	explicit.stat_669069897
+weapon	0	explicit	물리 공격 피해의 7.86(7-7.9)%를 마나로 흡수	explicit.stat_669069897
+weapon	0	explicit	물리 공격 피해의 8.06(8-8.9)%를 마나로 흡수	explicit.stat_669069897
+weapon	0	explicit	물리 공격 피해의 8.17(8-8.9)%를 마나로 흡수	explicit.stat_669069897
+weapon	0	explicit	물리 공격 피해의 8.34(8-8.9)%를 생명력으로 흡수	explicit.stat_55876295
+weapon	0	explicit	물리 공격 피해의 8.4(8-8.9)%를 생명력으로 흡수	explicit.stat_55876295
+weapon	0	explicit	물리 공격 피해의 8.42(8-8.9)%를 생명력으로 흡수	explicit.stat_55876295
+weapon	0	explicit	물리 공격 피해의 8.43(8-8.9)%를 마나로 흡수	explicit.stat_669069897
+weapon	0	explicit	물리 공격 피해의 8.71(8-8.9)%를 생명력으로 흡수	explicit.stat_55876295
+weapon	0	explicit	물리 공격 피해의 9.48(9-9.9)%를 생명력으로 흡수	explicit.stat_55876295
+weapon	0	explicit	물리 공격 피해의 9.76(9-9.9)%를 생명력으로 흡수	explicit.stat_55876295
+weapon	0	explicit	물리 피해 10(7-11)~19(14-21) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 108(85-109)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 118(90-130)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 119(110-134)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 12(10-16)~25(18-28) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 120(110-134)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 122(110-134)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 127(110-134)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 13(13-20)~33(23-34) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 131(110-134)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 133(110-134)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 149(100-150)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 150(135-154)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 154(135-154)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 157(155-169)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 159(155-169)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 16(13-20)~29(23-34) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 165(155-169)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 18(14-18)~32(30-36) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 182% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 188% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 22(16-24)~31(28-42) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 22(21-32)~37(36-54) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 224(200-300)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 248% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 261(240-300)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 268(240-300)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 272(240-300)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 276(250-350)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 31(21-32)~41(36-54) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 310(250-350)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 311(300-400)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 316(250-350)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 34(26-39)~64(44-66) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 34(34-51)~82(58-86) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 348(250-350)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 36(34-51)~83(58-86) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 37(26-39)~66(44-66) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 38(27-41)~56(46-69) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 38(34-51)~60(58-86) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 39(26-39)~66(44-66) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 40(34-51)~65(58-86) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 40(34-51)~70(58-86) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 42(34-51)~82(58-86) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 44(34-51)~71(58-86) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 45(34-51)~84(58-86) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 460(300-400)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 51(34-51)~82(58-86) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 51(34-51)~86(58-86) 추가	explicit.stat_1940865751
+weapon	0	explicit	물리 피해 68(65-74)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 697(600-700)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 75(75-79)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 76(75-79)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 79(75-79)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 85(85-109)% 증가	explicit.stat_1509134228
+weapon	0	explicit	물리 피해 96(85-109)% 증가	explicit.stat_1509134228
+weapon	0	explicit	민첩 +18(17-20)	explicit.stat_3261801346
+weapon	0	explicit	민첩 +22(21-24)	explicit.stat_3261801346
+weapon	0	explicit	민첩 +23(21-24)	explicit.stat_3261801346
+weapon	0	explicit	민첩 +27(25-27)	explicit.stat_3261801346
+weapon	0	explicit	민첩 +28(28-30)	explicit.stat_3261801346
+weapon	0	explicit	민첩 +29(28-30)	explicit.stat_3261801346
+weapon	0	explicit	민첩 +32(31-33)	explicit.stat_3261801346
+weapon	0	explicit	번개 피해 1(1-10)~163(157-196) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 1(1-10)~186(157-196) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 1(1-10)~195(157-196) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 1(1-6)~105(85-112) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 1(1-7)~1036(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 12(1-18)~310(283-328) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 15(1-15)~272(219-275) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 18(1-18)~324(283-328) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 1~300 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 2(1-12)~232(202-234) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 2(1-12)~234(202-234) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 2(1-3)~56(55-60) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 2(1-7)~1195(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 2(1-8)~134(117-149) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 3(1-10)~191(157-196) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 3(1-12)~211(154-212) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 3(1-18)~322(283-328) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 3(1-4)~81(73-81) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 3(1-7)~1035(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 4(1-6)~105(85-107) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 4(1-7)~1045(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 4(1-7)~1305(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 4(1-7)~999(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 5(1-10)~195(157-196) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 5(1-15)~262(219-275) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 5(1-7)~1230(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 5(1-8)~182(123-152) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 6(1-15)~262(219-275) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 6(1-7)~1272(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 6(1-7)~1330(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 7(1-15)~223(219-275) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 7(1-7)~1270(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 7(1-8)~145(111-152) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 7(1-8)~148(117-149) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 8(1-10)~196(157-196) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 8(1-7)~1237(931-1117) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 9(1-12)~187(154-212) 추가	explicit.stat_3336890334
+weapon	0	explicit	번개 피해 9(1-15)~268(219-275) 추가	explicit.stat_3336890334
+weapon	0	explicit	볼트 1개 추가 장전	explicit.stat_1967051901
+weapon	0	explicit	불의 화신	explicit.stat_346029096
+weapon	0	explicit	생명력 흡수가 물리 피해 및 번개 피해에 기반하여 회복	explicit.stat_1092555766
+weapon	0	explicit	스킬 사용 시 소모한 연계 하나당 0.5초 동안 가호 801 획득	explicit.stat_2443032293
+weapon	0	explicit	스킬 사용 시 소모한 연계 하나당 0.5초 동안 최후 획득	explicit.stat_4010198893
+weapon	0	explicit	스킬의 마나 소모의 10%가 생명력 소모로 전환	explicit.stat_2480498143
+weapon	0	explicit	스킬이 전기 처형된 대상을 동결된 것으로도 취급\n대상에게 걸린 전기 처형을 동결인 것처럼 소모 가능	explicit.stat_1956823238
+weapon	0	explicit	시야 반경 15% 증가	explicit.stat_1263695895
+weapon	0	explicit	시야 반경 27% 증가	explicit.stat_1263695895
+weapon	0	explicit	시전 속도 18(15-30)% 증가	explicit.stat_2891184298
+weapon	0	explicit	영광이 필요한 스킬이 2초마다 영광 2 획득	explicit.stat_2480962043
+weapon	0	explicit	영광이 필요한 스킬이 2초마다 영광 3 획득	explicit.stat_2480962043
+weapon	0	explicit	영광이 필요한 스킬이 2초마다 영광 4 획득	explicit.stat_2480962043
+weapon	0	explicit	영광이 필요한 스킬이 2초마다 영광 5 획득	explicit.stat_2480962043
+weapon	0	explicit	유도 동결의 성소 효과 부여	explicit.stat_234657505
+weapon	0	explicit	유발하는 기절 축적 23(21-30)% 증가	explicit.stat_791928121
+weapon	0	explicit	유발하는 기절 축적 28(21-30)% 증가	explicit.stat_791928121
+weapon	0	explicit	유발하는 기절 축적 59(51-60)% 증가	explicit.stat_791928121
+weapon	0	explicit	유발하는 기절 축적 60(40-60)% 증가	explicit.stat_791928121
+weapon	0	explicit	유발하는 기절 축적 60(51-60)% 증가	explicit.stat_791928121
+weapon	0	explicit	유발하는 기절 축적 64(61-70)% 증가	explicit.stat_791928121
+weapon	0	explicit	유발하는 기절 축적 70(61-70)% 증가	explicit.stat_791928121
+weapon	0	explicit	유발하는 기절 축적 79(71-80)% 증가	explicit.stat_791928121
+weapon	0	explicit	유탄 스킬을 1번 사용할 때마다 폭발적인 리듬 1 획득\n10에 도달하면 모든 폭발적인 리듬을 제거하고 10초 동안 폭발적인 열정 획득	explicit.stat_4128965096
+weapon	0	explicit	유탄 스킬의 재사용 횟수 +2회	explicit.stat_2250681686
+weapon	0	explicit	이 무기로 명중 시 가혹한 광기 3(2-5) 유발	explicit.stat_2526112819
+weapon	0	explicit	이 무기로 명중 시 가혹한 광기 4(2-5) 유발	explicit.stat_2526112819
+weapon	0	explicit	이 무기로 명중 시 가혹한 광기 5(2-5) 유발	explicit.stat_2526112819
+weapon	0	explicit	이 무기로 명중 시 치명타 피해 보너스 없음	explicit.stat_1508661598
+weapon	0	explicit	이 무기로 유발한 점화가 0.5초 동안 2미터 내에 머무르는\n다른 적들에게 확산	explicit.stat_2619717864
+weapon	0	explicit	재사용 대기시간 회복 속도 27% 감소	explicit.stat_1004011302
+weapon	0	explicit	재사용 대기시간 회복 속도 38% 감소	explicit.stat_1004011302
+weapon	0	explicit	점유되지 않은 생명력이 찼을 때 생명력 흡수 효과가 제거되지 않음	explicit.stat_4224337800
+weapon	0	explicit	점화가 주는 피해를 가속하는 속성이 확산 속도에도 영향을 줌	explicit.stat_2473123772
+weapon	0	explicit	접근해 있는 동료들이 주는 공격 냉기 피해 24(15-23)~30(28-35) 추가	explicit.stat_2347036682
+weapon	0	explicit	접근해 있는 적들에게 노출 유발	explicit.stat_724806967
+weapon	0	explicit	접근해 있는 적이 가혹한 광기와 동일한 추가 위세 획득	explicit.stat_1827379101
+weapon	0	explicit	정신력 41% 감소	explicit.stat_3984865854
+weapon	0	explicit	정확도 +105(98-123)	explicit.stat_691932474
+weapon	0	explicit	정확도 +168(150-174)	explicit.stat_691932474
+weapon	0	explicit	정확도 +178(175-200)	explicit.stat_691932474
+weapon	0	explicit	정확도 +19(16-20)	explicit.stat_691932474
+weapon	0	explicit	정확도 +195(175-200)	explicit.stat_691932474
+weapon	0	explicit	정확도 +199(175-200)	explicit.stat_691932474
+weapon	0	explicit	정확도 +200(175-200)	explicit.stat_691932474
+weapon	0	explicit	정확도 +45(41-60)	explicit.stat_691932474
+weapon	0	explicit	정확도 +49(41-60)	explicit.stat_691932474
+weapon	0	explicit	정확도 +50(41-60)	explicit.stat_691932474
+weapon	0	explicit	정확도 +52(41-60)	explicit.stat_691932474
+weapon	0	explicit	정확도 -236	explicit.stat_691932474
+weapon	0	explicit	지능 +17(20-30)	explicit.stat_328541901
+weapon	0	explicit	지능 +25(15-25)	explicit.stat_328541901
+weapon	0	explicit	지능 +28(28-30)	explicit.stat_328541901
+weapon	0	explicit	지능 요구사항 +200	explicit.stat_2153364323
+weapon	0	explicit	처치한 적 하나당 마나 15(15-20) 획득	explicit.stat_1368271171
+weapon	0	explicit	처치한 적 하나당 마나 19(15-20) 획득	explicit.stat_1368271171
+weapon	0	explicit	처치한 적 하나당 마나 20(15-20) 획득	explicit.stat_1368271171
+weapon	0	explicit	처치한 적 하나당 마나 21(21-27) 획득	explicit.stat_1368271171
+weapon	0	explicit	처치한 적 하나당 마나 24(21-27) 획득	explicit.stat_1368271171
+weapon	0	explicit	처치한 적 하나당 마나 31(28-35) 획득	explicit.stat_1368271171
+weapon	0	explicit	처치한 적 하나당 마나 35(28-35) 획득	explicit.stat_1368271171
+weapon	0	explicit	처치한 적 하나당 마나 36(36-45) 획득	explicit.stat_1368271171
+weapon	0	explicit	처치한 적 하나당 마나 41(36-45) 획득	explicit.stat_1368271171
+weapon	0	explicit	처치한 적 하나당 마나 5(4-5) 획득	explicit.stat_1368271171
+weapon	0	explicit	처치한 적 하나당 생명력 22(19-28) 획득	explicit.stat_3695891184
+weapon	0	explicit	처치한 적 하나당 생명력 38(29-40) 획득	explicit.stat_3695891184
+weapon	0	explicit	처치한 적 하나당 생명력 43(41-53) 획득	explicit.stat_3695891184
+weapon	0	explicit	처치한 적 하나당 생명력 50(41-53) 획득	explicit.stat_3695891184
+weapon	0	explicit	처치한 적 하나당 생명력 58(54-68) 획득	explicit.stat_3695891184
+weapon	0	explicit	처치한 적 하나당 생명력 6(4-6) 획득	explicit.stat_3695891184
+weapon	0	explicit	처치한 적 하나당 생명력 63(54-68) 획득	explicit.stat_3695891184
+weapon	0	explicit	처치한 적 하나당 생명력 73(69-84) 획득	explicit.stat_3695891184
+weapon	0	explicit	최초 일격 시 대상을 강력 기절시킴	explicit.stat_2239359438
+weapon	0	explicit	치명타 명중이 분기됨	explicit.stat_1451444093
+weapon	0	explicit	치명타 피해 보너스 +10(10-11)%	explicit.stat_2694482655
+weapon	0	explicit	치명타 피해 보너스 +13(12-13)%	explicit.stat_2694482655
+weapon	0	explicit	치명타 피해 보너스 +18(17-19)%	explicit.stat_2694482655
+weapon	0	explicit	치명타 피해 보너스 +24(20-30)%	explicit.stat_2694482655
+weapon	0	explicit	치명타 확률 +3.91(3-7)%	explicit.stat_518292764
+weapon	0	explicit	치명타 확률 +5.99(4-6)%	explicit.stat_518292764
+weapon	0	explicit	치명타 확률 +6.28(5-8)%	explicit.stat_518292764
+weapon	0	explicit	치명타 확률 +7.52(5-8)%	explicit.stat_518292764
+weapon	0	explicit	치명타 확률 +8.25(5-8)%	explicit.stat_518292764
+weapon	0	explicit	치명타 확률 39(37-46)% 증가	explicit.stat_2375316951
+weapon	0	explicit	치명타 확률 43(37-46)% 증가	explicit.stat_2375316951
+weapon	0	explicit	치명타 확률 44(37-46)% 증가	explicit.stat_2375316951
+weapon	0	explicit	치명타 확률 49(47-56)% 증가	explicit.stat_2375316951
+weapon	0	explicit	치명타 확률 55(47-56)% 증가	explicit.stat_2375316951
+weapon	0	explicit	치명타 확률 61(57-66)% 증가	explicit.stat_2375316951
+weapon	0	explicit	치명타 확률 65(57-66)% 증가	explicit.stat_2375316951
+weapon	0	explicit	플레이어가 유발한 점화가 피해 120(50-100)% 가속	explicit.stat_2443492284
+weapon	0	explicit	플레이어가 유발한 점화가 피해 41(50-100)% 가속	explicit.stat_2443492284
+weapon	0	explicit	플레이어가 유발한 점화가 피해 53(50-100)% 가속	explicit.stat_2443492284
+weapon	0	explicit	플레이어가 유발한 점화가 피해 57(50-100)% 가속	explicit.stat_2443492284
+weapon	0	explicit	플레이어가 유발한 점화가 피해 60(50-100)% 가속	explicit.stat_2443492284
+weapon	0	explicit	플레이어가 유발한 점화가 피해 64(50-100)% 가속	explicit.stat_2443492284
+weapon	0	explicit	플레이어가 유발한 점화가 피해 66(50-100)% 가속	explicit.stat_2443492284
+weapon	0	explicit	플레이어가 유발한 점화가 피해 77(50-100)% 가속	explicit.stat_2443492284
+weapon	0	explicit	플레이어가 유발한 점화가 피해 83(50-100)% 가속	explicit.stat_2443492284
+weapon	0	explicit	플레이어가 유발한 점화가 피해 94(50-100)% 가속	explicit.stat_2443492284
+weapon	0	explicit	플레이어가 유발한 출혈이 피해 100% 가속	explicit.stat_3828375170
+weapon	0	explicit	플레이어가 유발한 출혈이 피해 117% 가속	explicit.stat_3828375170
+weapon	0	explicit	플레이어의 기본 생명력 재생의 52%가 접근해 있는 동료들에게 부여됨	explicit.stat_4287671144
+weapon	0	explicit	피투성이가 됨	explicit.stat_2366265328
+weapon	0	explicit	피투성이를 소모하는 공격이 보유한 혈액상실 10당 \n3~6의 추가 물리 피해를 줌	explicit.stat_446715255
+weapon	0	explicit	피해의 26%를 추가 냉기 피해로 획득	explicit.stat_2505884597
+weapon	0	explicit	화염 피해 100(88-101)~149(133-154) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 101(88-101)~134(133-154) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 101(88-101)~143(133-154) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 103(93-119)~177(142-182) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 106(93-119)~146(142-182) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 108(93-119)~172(142-182) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 108(93-119)~181(142-182) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 110(93-119)~174(142-182) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 114(93-119)~168(142-182) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 117(93-119)~142(142-182) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 128(123-143)~187(187-216) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 132(123-143)~198(187-216) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 133(123-143)~215(187-216) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 139(123-143)~207(187-216) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 140(123-143)~203(187-216) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 17(17-25)~27(27-39) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 174(152-195)~515(449-517) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 181~262 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 213(152-195)~613(449-517) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 214(152-195)~626(449-517) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 216(152-195)~599(449-517) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 220~323 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 223~334 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 227(152-195)~595(449-517) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 228(152-195)~598(449-517) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 229(152-195)~596(449-517) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 230(152-195)~602(449-517) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 231(152-195)~595(449-517) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 233(152-195)~606(449-517) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 271~421 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 28(25-33)~50(38-54) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 285~385 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 29(27-34)~45(41-52) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 340~533 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 36(35-44)~67(56-71) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 40(35-44)~67(56-71) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 45(36-49)~65(54-74) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 48(36-49)~70(54-74) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 508(503-589)~657(647-713) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 536(503-589)~701(647-713) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 542(503-589)~678(647-713) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 545(503-589)~648(647-713) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 55(48-59)~91(75-97) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 55(51-64)~85(77-98) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 554(503-589)~680(647-713) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 57(51-64)~93(77-98) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 571(503-589)~703(647-713) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 63(51-64)~89(77-98) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 69(62-85)~129(101-129) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 69(67-89)~103(102-137) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 75(62-85)~118(101-129) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 80(62-85)~128(101-129) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 85(67-89)~113(102-137) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 87(67-89)~108(102-137) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 88(88-101)~140(133-154) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 89(88-101)~133(133-154) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 89(88-101)~135(133-154) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 91(88-101)~150(133-154) 추가	explicit.stat_709508406
+weapon	0	explicit	화염 피해 96(88-101)~153(133-154) 추가	explicit.stat_709508406
+weapon	0	explicit	흡수하는 동안 공격 속도 25% 증가	explicit.stat_2055963604
+weapon	0	explicit	흡수하는 동안 공격 속도 28% 증가	explicit.stat_2055963604
+weapon	0	explicit	힘 +20(17-20)	explicit.stat_4080418644
+weapon	0	explicit	힘 +22(21-24)	explicit.stat_4080418644
+weapon	0	explicit	힘 +31(30-40)	explicit.stat_4080418644
+weapon	0	explicit	힘 +33(31-33)	explicit.stat_4080418644
+weapon	0	explicit	힘 +34(30-40)	explicit.stat_4080418644
+weapon	0	explicit	힘 +36(30-40)	explicit.stat_4080418644
+weapon	0	explicit	힘 +37(30-40)	explicit.stat_4080418644
+weapon	0	explicit	힘 +39(30-40)	explicit.stat_4080418644
+weapon	0	explicit	힘 및 민첩 +22(20-30)	explicit.stat_538848803
+weapon	0	explicit	힘 및 민첩 +23(20-30)	explicit.stat_538848803
+weapon	0	explicit	힘 요구사항 +100	explicit.stat_2833226514
+weapon	0	explicit	힘 요구사항 +150	explicit.stat_2833226514
+weapon	0	fractured	강타 시 달리는 돌 발동	fractured.stat_4101210464
+weapon	0	fractured	공격 속도 22(20-22)% 증가	fractured.stat_210067635
+weapon	0	fractured	공격 속도 24(23-25)% 증가	fractured.stat_210067635
+weapon	0	fractured	공격 스킬의 원소 피해 68(63-72)% 증가	fractured.stat_387439868
+weapon	0	fractured	냉기 피해 17(17-20)~31(26-32) 추가	fractured.stat_1037193709
+weapon	0	fractured	냉기 피해 18(17-20)~27(26-32) 추가	fractured.stat_1037193709
+weapon	0	fractured	냉기 피해 81(72-81)~122(110-123) 추가	fractured.stat_1037193709
+weapon	0	fractured	냉기 피해 86(77-98)~130(115-148) 추가	fractured.stat_1037193709
+weapon	0	fractured	능력치 요구사항 35% 감소	fractured.stat_3639275092
+weapon	0	fractured	명중한 적 하나당 생명력 5 획득	fractured.stat_821021828
+weapon	0	fractured	물리 공격 피해의 8.09(8-8.9)%를 생명력으로 흡수	fractured.stat_55876295
+weapon	0	fractured	물리 공격 피해의 8.35(8-8.9)%를 생명력으로 흡수	fractured.stat_55876295
+weapon	0	fractured	물리 명중 피해의 25(25-35)%와 동일한 타락한 피 유발	fractured.stat_4272554393
+weapon	0	fractured	물리 명중 피해의 29(25-35)%와 동일한 타락한 피 유발	fractured.stat_4272554393
+weapon	0	fractured	물리 피해 27(17-27)~38(30-45) 추가	fractured.stat_1940865751
+weapon	0	fractured	물리 피해 37(26-39)~64(44-66) 추가	fractured.stat_1940865751
+weapon	0	fractured	민첩 +33(31-33)	fractured.stat_3261801346
+weapon	0	fractured	번개 피해 7(1-18)~327(283-328) 추가	fractured.stat_3336890334
+weapon	0	fractured	시야 반경 15% 증가	fractured.stat_1263695895
+weapon	0	fractured	유발하는 기절 축적 54(51-60)% 증가	fractured.stat_791928121
+weapon	0	fractured	정확도 +297(237-346)	fractured.stat_691932474
+weapon	0	fractured	정확도 +58(41-60)	fractured.stat_691932474
+weapon	0	fractured	처치 시 살점 덩어리 발동	fractured.stat_1549421412
+weapon	0	fractured	처치한 적 하나당 마나 16(15-20) 획득	fractured.stat_1368271171
+weapon	0	fractured	처치한 적 하나당 생명력 34(29-40) 획득	fractured.stat_3695891184
+weapon	0	fractured	처치한 적 하나당 생명력 39(29-40) 획득	fractured.stat_3695891184
+weapon	0	fractured	처치한 적 하나당 생명력 42(41-53) 획득	fractured.stat_3695891184
+weapon	0	fractured	치명타 피해 보너스 +17(17-19)%	fractured.stat_2694482655
+weapon	0	fractured	치명타 피해 보너스 +21(20-22)%	fractured.stat_2694482655
+weapon	0	fractured	치명타 피해 보너스 +23(23-25)%	fractured.stat_2694482655
+weapon	0	fractured	화염 피해 38(36-49)~69(54-74) 추가	fractured.stat_709508406
+weapon	0	implicit	대상이 동시에 영향을 받을 수 있는 플레이어의 중독 효과 개수 +1	implicit.stat_1755296234
+weapon	0	implicit	막기 확률 +12(12-18)%	implicit.stat_1702195217
+weapon	0	implicit	명중 시 방어구 125(100-150) 파괴	implicit.stat_289086688
+weapon	0	implicit	명중 시 방어구 193(150-250) 파괴	implicit.stat_289086688
+weapon	0	implicit	명중 시 적 타쇄	implicit.stat_1503146834
+weapon	0	implicit	무너진 태세 강도 50% 증가	implicit.stat_2115536152
+weapon	0	implicit	물리 공격 피해의 19.69(15-20)%를 생명력으로 흡수	implicit.stat_55876295
+weapon	0	implicit	물리 공격 피해의 19.81(15-20)%를 생명력으로 흡수	implicit.stat_55876295
+weapon	0	implicit	볼트 1개 추가 장전	implicit.stat_1967051901
+weapon	0	implicit	볼트 속도 21(20-30)% 증가	implicit.stat_1803308202
+weapon	0	implicit	볼트 속도 23(20-30)% 증가	implicit.stat_1803308202
+weapon	0	implicit	볼트가 추가 대상 1마리 관통	implicit.stat_850366087
+weapon	0	implicit	비 스킬이 투사체 1개 추가 발사	implicit.stat_349309988
+weapon	0	implicit	유탄 스킬의 재사용 대기시간 회복 속도 28(25-35)% 증가	implicit.stat_1544773869
+weapon	0	implicit	유탄 스킬의 재사용 대기시간 회복 속도 31(25-35)% 증가	implicit.stat_1544773869
+weapon	0	implicit	유탄 스킬의 재사용 대기시간 회복 속도 34(25-35)% 증가	implicit.stat_1544773869
+weapon	0	implicit	유탄 스킬이 투사체 1개 추가 발사	implicit.stat_1980802737
+weapon	0	implicit	이 무기 사용 시 근접 타격 범위 25% 증가	implicit.stat_548198834
+weapon	0	implicit	이 무기의 투사체 속도 28(25-35)% 증가	implicit.stat_535217483
+weapon	0	implicit	이 무기의 투사체 속도 30(25-35)% 증가	implicit.stat_535217483
+weapon	0	implicit	이 무기의 투사체 속도 32(25-35)% 증가	implicit.stat_535217483
+weapon	0	implicit	이 무기의 투사체 속도 34(25-35)% 증가	implicit.stat_535217483
+weapon	0	implicit	인화성 강도 50(50-80)% 증가	implicit.stat_2968503605
+weapon	0	implicit	인화성 강도 57(50-80)% 증가	implicit.stat_2968503605
+weapon	0	implicit	인화성 강도 59(50-80)% 증가	implicit.stat_2968503605
+weapon	0	implicit	인화성 강도 63(50-80)% 증가	implicit.stat_2968503605
+weapon	0	implicit	인화성 강도 69(50-80)% 증가	implicit.stat_2968503605
+weapon	0	implicit	인화성 강도 71(50-80)% 증가	implicit.stat_2968503605
+weapon	0	implicit	재사용 대기시간 회복 속도 24(15-25)% 증가	implicit.stat_1004011302
+weapon	0	implicit	점화 지속시간 20% 증폭	implicit.stat_586872261
+weapon	0	implicit	정신력 +20	implicit.stat_3981240776
+weapon	0	implicit	처치 시 접근해 있는 적 위협	implicit.stat_3645995347	알려진 문제
+weapon	0	implicit	최대 룬 수호 +40(30-50)	implicit.stat_3336230913
+weapon	0	implicit	최대 홈 +1개	implicit.stat_962347445
+weapon	0	implicit	최후 타격을 연속으로 두 번 수행 가능	implicit.stat_2880620593
+weapon	0	implicit	최후의 일격 시 정화	implicit.stat_824444452
+weapon	0	implicit	치명타 처치 시 적이 폭발하여 생명력의 10%를 물리 피해로 줌	implicit.stat_1541903247
+weapon	0	implicit	타격이 선대의 힘으로 증폭, 6초마다 최대 1번 적용	implicit.stat_515817883
+weapon	0	implicit	탄약 장전 또는 발사 불가	implicit.stat_3663551379
+weapon	0	implicit	플레이어의 징표 스킬의 효과 11(10-20)% 증가	implicit.stat_712554801
+weapon	0	implicit	플레이어의 징표 스킬의 효과 13(10-20)% 증가	implicit.stat_712554801
+weapon	0	implicit	플레이어의 징표 스킬의 효과 15(10-20)% 증가	implicit.stat_712554801
+weapon	0	implicit	플레이어의 징표 스킬의 효과 16(10-20)% 증가	implicit.stat_712554801
+weapon	0	implicit	플레이어의 징표 스킬의 효과 17(10-20)% 증가	implicit.stat_712554801
+weapon	0	implicit	플레이어의 징표 스킬의 효과 18(10-20)% 증가	implicit.stat_712554801

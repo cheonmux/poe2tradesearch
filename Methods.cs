@@ -578,8 +578,7 @@ namespace Poe2TradeSearch
                                     accum = accum + "\n" + Regex.Replace(asOpt[nj], @"\s*—\s*변경이 불가능한 값$", "").Trim();
                                     // 색인 조회: accum(원문) 또는 candNorm(숫자→#)이 데이터에 존재하는지.
                                     // 색인 키는 숫자→# + 끝(접미)제거 + 소문자 → 두 형태 모두 같은 키로 귀결.
-                                    bool exists = mFilterIndex[z] != null
-                                        && mFilterIndex[z].ContainsKey(FilterIndexKey(accum));
+                                    bool exists = mStatMatchers[z] != null && mStatMatchers[z].Contains(accum);
                                     if (exists) consumed = nj - j; // 일치하면 여기까지 채택 (계속 더 길게도 시도)
                                 }
                                 if (consumed > 0)
@@ -644,140 +643,20 @@ namespace Poe2TradeSearch
                                     is_prophecy = true;
                                 else if (lItemOption[PS.ItemLevel.Text[z]] != "" && k < 10)
                                 {
-                                    double min = 99999, max = 99999;
-                                    bool resistance = false;
                                     bool crafted = optLine.IndexOf("(crafted)") > -1;
 
-                                    // "감소"/"감폭"으로 끝나는 mod는 거래소에 "증가"/"증폭"(음수)으로만 존재 → 바꾸고 값 음수화.
-                                    bool wasDecrease = false;
-                                    // 거래소 문구에는 마릿수가 없다("처음으로 발굴되는 룬 몬스터가 희귀 몬스터") → 숫자를 떼고 맞춘다.
-                                    string optMatch = Regex.Replace(optLine,
-                                        @"(처음으로 발굴되는 룬 몬스터)\s*[0-9]+(?:\([0-9]+-[0-9]+\))?마리가", "$1가");
-                                    if (Regex.IsMatch(optMatch, @"감소$"))
-                                    {
-                                        wasDecrease = true;
-                                        optMatch = Regex.Replace(optMatch, @"감소$", "증가");
-                                    }
-                                    else if (Regex.IsMatch(optMatch, @"감폭$"))
-                                    {
-                                        wasDecrease = true;
-                                        optMatch = Regex.Replace(optMatch, @"감폭$", "증폭");
-                                    }
-
-                                    string valLine = Regex.Replace(optMatch, @" \([a-zA-Z]+\)", "");
-                                    valLine = Regex.Replace(valLine, @"\([+-]?[0-9]+\.?[0-9]*-[+-]?[0-9]+\.?[0-9]*\)", "");
-                                    // "금(자수정-토파즈)의 유산", "영원한 젊음()" 같은 텍스트 선택지/빈 괄호 제거.
-                                    valLine = Regex.Replace(valLine, @"\([^()0-9]*\)", "");
-                                    string input = Regex.Escape(Regex.Replace(valLine, @"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+", "#"));
-                                    input = Regex.Replace(input, @"\\#", "[+-]?([0-9]+\\.[0-9]+|[0-9]+|\\#)");
-
-                                    bool local_exists = false;
-                                    DataEntrie filter = null;
-                                    // 끝에 카테고리 접미(호신부)/(플라스크)/(특정) 등을 선택적으로 허용.
-                                    Regex rgx = new Regex("^" + input + @"(\([^()]+\))?$", RegexOptions.IgnoreCase);
-
-                                    // 색인으로 후보 DataResult만 추림: input을 색인 키로 변환해 조회.
-                                    string lookupKey = FilterIndexKey(optMatch);
-                                    var candResults = new List<DataResult>();
-                                    if (mFilterIndex[z] != null && mFilterIndex[z].TryGetValue(lookupKey, out var candList))
-                                    {
-                                        foreach (FilterIndexEntry fe in candList)
-                                            if (!candResults.Contains(fe.Result)) candResults.Add(fe.Result);
-                                    }
-                                    foreach (DataResult data_result in candResults)
-                                    {
-                                        // 데이터 텍스트의 고정 숫자("1회 추가")도 #자리로 취급해 매칭.
-                                        DataEntrie[] entries = Array.FindAll(data_result.Entries, x =>
-                                            rgx.IsMatch(x.Text) || rgx.IsMatch(Regex.Replace(x.Text, @"[+-]?[0-9]+\.[0-9]+|[+-]?[0-9]+", "#")));
-
-                                        bool isQuiver = item_category == "화살통" || item_category == "Quiver"
-                                                        || item_type.EndsWith("화살통") || item_type.EndsWith("Quiver");
-                                        // POE2 규칙 기반 특정(로컬) vs 글로벌 stat 선별
-                                        entries = ResolveStatEntriesForCategory(entries, data_result.Entries, cate_ids[0], isQuiver);
-                                        if (Array.Exists(entries, e => IsLocalStatEntry(e)))
-                                        {
-                                            local_exists = true;
-                                        }
-
-                                        if (entries.Length > 0)
-                                        {
-                                            Array.Sort(entries, delegate (DataEntrie entrie1, DataEntrie entrie2)
-                                            {
-                                                return (entrie2.Part ?? "").CompareTo(entrie1.Part ?? "");
-                                            });
-
-                                            MatchCollection matches1 = Regex.Matches(valLine, @"[-]?[0-9]+\.[0-9]+|[-]?[0-9]+");
-
-                                            // 고정 숫자만 다른 옵션("민첩 10당"과 "민첩 20당")은 후보에 함께 들어온다.
-                                            // 고정 숫자까지 같은 후보가 있으면 그것만 남긴다. 없으면 기존처럼 첫 후보를 쓴다.
-                                            DataEntrie[] sameNumbers = Array.FindAll(entries, e => HasSameFixedNumbers(e.Text, matches1));
-                                            if (sameNumbers.Length > 0) entries = sameNumbers;
-
-                                            foreach (DataEntrie entrie in entries)
-                                            {
-                                                int idxMin = 0, idxMax = 0;
-                                                bool isMin = false, isMax = false;
-                                                bool isBreak = true;
-
-                                                MatchCollection matches2 = Regex.Matches(entrie.Text, @"[-]?[0-9]+\.[0-9]+|[-]?[0-9]+|#");
-
-                                                for (int t = 0; t < matches2.Count; t++)
-                                                {
-                                                    if (matches2[t].Value == "#")
-                                                    {
-                                                        if (!isMin)
-                                                        {
-                                                            isMin = true;
-                                                            idxMin = t;
-                                                        }
-                                                        else if (!isMax)
-                                                        {
-                                                            isMax = true;
-                                                            idxMax = t;
-                                                        }
-                                                    }
-                                                    else if (t >= matches1.Count || matches1[t].Value != matches2[t].Value)
-                                                    {
-                                                        if (t >= matches1.Count)
-                                                        {
-                                                            isBreak = false;
-                                                            break;
-                                                        }
-                                                    }
-                                                }
-
-                                                if (isBreak)
-                                                {
-                                                    ((ComboBox)this.FindName("cbOpt" + k)).Items.Add(new FilterEntrie(entrie.Id, data_result.Label));
-
-                                                    if (filter == null)
-                                                    {
-                                                        string[] id_split = entrie.Id.Split('.');
-                                                        resistance = id_split.Length == 2 && RS.lResistance.ContainsKey(id_split[1]);
-                                                        filter = entrie;
-
-                                                        MatchCollection matches = matches1;
-                                                        min = isMin && matches.Count > idxMin ? StrToDouble(((Match)matches[idxMin]).Value, 99999) : 99999;
-                                                        max = isMax && idxMin < idxMax && matches.Count > idxMax ? StrToDouble(((Match)matches[idxMax]).Value, 99999) : 99999;
-
-                                                        // "감소" mod는 거래소에 "증가"(음수)로 존재 → 추출한 값을 음수로.
-                                                        if (wasDecrease)
-                                                        {
-                                                            if (min != 99999) min = -min;
-                                                            if (max != 99999) max = -max;
-                                                        }
-                                                    }
-                                                    break;
-                                                }
-                                            }
-                                        }
-                                    }
-                                    if (filter != null)
+                                    bool isQuiver = item_category == "화살통" || item_category == "Quiver"
+                                                    || item_type.EndsWith("화살통") || item_type.EndsWith("Quiver");
+                                    StatMatch match = mStatMatchers[z]?.Find(optLine, cate_ids[0], isQuiver);
+                                    if (match != null)
                                     {
                                         // FindName은 WPF 네임스코프를 매번 뒤지는 비싼 호출 → mod마다 컨트롤별 1회만 찾아 재사용.
                                         // (이전엔 cbOpt를 15회+ 호출해 옵션 많은 레어템에서 ~800ms 소요. docs/ctrlc-freeze-parsing-perf.md)
                                         ComboBox cbOpt = (ComboBox)this.FindName("cbOpt" + k);
                                         CheckBox chkRes = (CheckBox)this.FindName("tbOpt" + k + "_3");
+
+                                        foreach (FilterEntrie candidate in match.Candidates)
+                                            cbOpt.Items.Add(candidate);
 
                                         cbOpt.SelectedValue = RS.lFilterType["crafted"];
                                         int selidx = cbOpt.SelectedIndex;
@@ -805,7 +684,7 @@ namespace Poe2TradeSearch
                                             selidx = cbOpt.Items.Count == 1 ? 0 : -1;
 
                                             // 인첸트, 제작은 다른 곳에서 다시 체크함
-                                            string[] tmps = { !local_exists && mConfigData.Options.AutoSelectPseudo ? "pseudo" : "explicit", "explicit", "fractured" };
+                                            string[] tmps = { !match.HasLocal && mConfigData.Options.AutoSelectPseudo ? "pseudo" : "explicit", "explicit", "fractured" };
                                             foreach (string tmp in tmps)
                                             {
                                                 cbOpt.SelectedValue = RS.lFilterType[tmp];
@@ -823,45 +702,22 @@ namespace Poe2TradeSearch
                                         {
                                             baki = i;
                                         }
-                                        ((TextBox)this.FindName("tbOpt" + k)).Text = filter.Text;
-                                        chkRes.Visibility = resistance ? Visibility.Visible : Visibility.Hidden;
+                                        ((TextBox)this.FindName("tbOpt" + k)).Text = match.Entry.Text;
+                                        chkRes.Visibility = match.IsResistance ? Visibility.Visible : Visibility.Hidden;
                                         if (chkRes.Visibility == Visibility.Visible && mConfigData.Options.AutoCheckTotalres)
                                             chkRes.IsChecked = true;
 
-                                        if (min != 99999 && max != 99999)
-                                        {
-                                            if (filter.Text.IndexOf("#~#") > -1)
-                                            {
-                                                min += max;
-                                                min = Math.Truncate(min / 2 * 10) / 10;
-                                                max = 99999;
-                                            }
-                                        }
-                                        else if (min != 99999 || max != 99999)
-                                        {
-                                            string[] split = filter.Id.Split('.');
-                                            bool defMaxPosition = split.Length == 2 && RS.lDefaultPosition.ContainsKey(split[1]);
-                                            // 단일값 위치 결정: 추출값은 항상 min에 들어옴(라인 429). 아래 조건이면 max로 옮김.
-                                            // 음수값도 min에 그대로 둔다(사용자 확인): "이 값 이상" = 음수 페널티 검색에 더 정확.
-                                            // lDefaultPosition 등록 stat만 양수→max(이하)로 전환. 상세: docs/negative-value-min-max.md
-                                            if (defMaxPosition && min > 0 && max == 99999)
-                                            {
-                                                max = min;
-                                                min = 99999;
-                                            }
-                                        }
-
-                                        ((TextBox)this.FindName("tbOpt" + k + "_0")).Text = min == 99999 ? "" : min.ToString();
-                                        ((TextBox)this.FindName("tbOpt" + k + "_1")).Text = max == 99999 ? "" : max.ToString();
+                                        ((TextBox)this.FindName("tbOpt" + k + "_0")).Text = match.Min == 99999 ? "" : match.Min.ToString();
+                                        ((TextBox)this.FindName("tbOpt" + k + "_1")).Text = match.Max == 99999 ? "" : match.Max.ToString();
                                         // 등급(Tier) 표시: 체크박스(_2) 오른쪽 별도 컬럼 TextBlock(_T)에.
                                         ((TextBlock)this.FindName("tbOpt" + k + "_T")).Text = currentTier;
 
                                         Itemfilter itemfilter = new Itemfilter
                                         {
                                             id = currentSectionType,
-                                            text = filter.Text,
-                                            max = max,
-                                            min = min,
+                                            text = match.Entry.Text,
+                                            max = match.Max,
+                                            min = match.Min,
                                             disabled = true
                                         };
 
@@ -1566,7 +1422,7 @@ namespace Poe2TradeSearch
 
                                 // 문구가 완전히 같은 stat이 여럿이면(예: "주문 피해 #% 증폭" 3개) 텍스트만으로는
                                 // 아이템의 실제 ID를 알 수 없다 → "그중 1개 이상 일치"(count) 그룹으로 검색.
-                                DataEntrie[] twins = row.disabled ? new DataEntrie[0] : FindSameTextStats(filter, filterResult.Entries);
+                                DataEntrie[] twins = row.disabled ? new DataEntrie[0] : StatMatcher.FindSameTextStats(filter, filterResult.Entries);
                                 if (twins.Length > 1)
                                 {
                                     countGroups.Add(new q_Stats
@@ -2517,195 +2373,6 @@ private ParserDictionary GetExchangeItem(string id)
             }
 
             return IntPtr.Zero;
-        }
-
-        /// <summary>
-        /// stat 항목이 로컬(특정) 속성인지 여부 판별 (텍스트 접미사 또는 RS.lParticular 등록 여부)
-        /// </summary>
-        private static bool IsLocalStatEntry(DataEntrie entry)
-        {
-            if (entry == null) return false;
-            string text = entry.Text ?? "";
-            if (text.EndsWith("(특정)") || text.EndsWith("(Local)")) return true;
-            string[] parts = (entry.Id ?? "").Split('.');
-            return parts.Length == 2 && RS.lParticular.ContainsKey(parts[1]);
-        }
-
-        /// <summary>
-        /// 거래소 문구의 고정 숫자가 아이템 옵션 줄의 같은 자리 숫자와 모두 같은지. #자리는 비교하지 않는다.
-        /// </summary>
-        private static bool HasSameFixedNumbers(string statText, MatchCollection lineNumbers)
-        {
-            MatchCollection tokens = Regex.Matches(statText ?? "", @"[-]?[0-9]+\.[0-9]+|[-]?[0-9]+|#");
-            for (int t = 0; t < tokens.Count; t++)
-            {
-                if (tokens[t].Value == "#") continue;
-                if (t >= lineNumbers.Count || lineNumbers[t].Value != tokens[t].Value) return false;
-            }
-            return true;
-        }
-
-        /// <summary>
-        /// 같은 그룹에서 문구가 완전히 같거나 RS.lLinkedStat으로 연결된 stat 전부(자기 자신 포함, ID 중복 없음).
-        /// 로컬(특정)/글로벌은 ResolveStatEntriesForCategory가 이미 골랐으므로 서로 섞지 않는다.
-        /// </summary>
-        private static DataEntrie[] FindSameTextStats(DataEntrie entry, DataEntrie[] groupEntries)
-        {
-            bool isLocal = IsLocalStatEntry(entry);
-            string[] parts = (entry.Id ?? "").Split('.');
-            string linked = null;
-            if (parts.Length == 2 && RS.lLinkedStat.TryGetValue(parts[1], out string linkedStat))
-                linked = parts[0] + "." + linkedStat;
-
-            HashSet<string> seen = new HashSet<string>();
-            return Array.FindAll(groupEntries, e =>
-                (e.Text == entry.Text || (linked != null && e.Id == linked))
-                && e.Type == entry.Type && IsLocalStatEntry(e) == isLocal && seen.Add(e.Id ?? ""));
-        }
-
-        /// <summary>
-        /// 로컬 stat의 성격 분류: 1 = 무기 로컬(공격 능력), 2 = 방어구 로컬(방어 능력), 0 = 글로벌/기타
-        /// </summary>
-        private static byte GetLocalStatKind(DataEntrie entry)
-        {
-            if (entry == null || !IsLocalStatEntry(entry)) return 0;
-            string[] parts = (entry.Id ?? "").Split('.');
-            if (parts.Length == 2 && RS.lParticular.TryGetValue(parts[1], out byte pv))
-            {
-                return pv;
-            }
-
-            string text = entry.Text ?? "";
-            // 방어구 로컬 키워드 (방어도, 회피, 에너지 보호막, 막기 확률 등)
-            if (text.IndexOf("방어도", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("회피", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("에너지 보호막", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("막기 확률", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("Armour", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("Evasion", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("Energy Shield", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("Block", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return 2;
-            }
-
-            // 무기 로컬 키워드 (공속, 정확도, 물리/속성 피해, 치명타 등)
-            if (text.IndexOf("공격 속도", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("정확도", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("물리 피해", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("치명타", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("마무리 타격", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("Attack Speed", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("Accuracy", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("Critical Strike", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                text.IndexOf("Physical Damage", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return 1;
-            }
-
-            return 0;
-        }
-
-        /// <summary>
-        /// POE2 게임 메커니즘에 따라 아이템 부위(무기/방어구/장신구)에 적합한 최종 stat 후보군을 선별
-        /// </summary>
-        private static DataEntrie[] ResolveStatEntriesForCategory(DataEntrie[] candidates, DataEntrie[] allGroupEntries, string category, bool isQuiver)
-        {
-            if (candidates == null || candidates.Length == 0) return new DataEntrie[0];
-
-            bool isAccessory = category == "accessory" || isQuiver;
-            bool isWeapon = category == "weapon";
-            bool isArmour = category == "armour" && !isQuiver;
-
-            // 1. 장신구(반지/목걸이/허리띠) 및 화살통: 100% 글로벌 stat만 허용
-            if (isAccessory)
-            {
-                var globals = Array.FindAll(candidates, e => !IsLocalStatEntry(e));
-                if (globals.Length > 0) return globals;
-
-                // 특정 버전만 단독 매칭된 경우, 그룹 전체에서 동명의 글로벌 stat으로 대체
-                if (allGroupEntries != null && candidates.Length > 0)
-                {
-                    string globalText = Regex.Replace(candidates[0].Text ?? "", @"\((특정|Local)\)$", "").Trim();
-                    var foundGlobals = Array.FindAll(allGroupEntries, e => !IsLocalStatEntry(e) && (e.Text ?? "").Trim() == globalText);
-                    if (foundGlobals.Length > 0) return foundGlobals;
-                }
-                return new DataEntrie[0];
-            }
-
-            // 2. 무기 (Weapon):
-            // - 무기 공격 옵션(공속, 물피 등)이면 무기 로컬(특정) 우선
-            // - 무기에 붙은 방어구 옵션(회피, 방어도, 에쉴 등)은 캐릭터 전체 적용이므로 무조건 글로벌 선택
-            if (isWeapon)
-            {
-                var weaponLocals = Array.FindAll(candidates, e => IsLocalStatEntry(e) && GetLocalStatKind(e) == 1);
-                if (weaponLocals.Length > 0) return weaponLocals;
-
-                // 글로벌 1개만 매칭되었는데, 그룹 내에 무기 로컬(특정) 버전이 존재하는 경우 교체
-                if (candidates.Length == 1 && !IsLocalStatEntry(candidates[0]) && allGroupEntries != null)
-                {
-                    string localTextKR = (candidates[0].Text ?? "") + "(특정)";
-                    string localTextEN = (candidates[0].Text ?? "") + " (Local)";
-                    var foundLocals = Array.FindAll(allGroupEntries, e =>
-                        (e.Text == localTextKR || e.Text == localTextEN) && GetLocalStatKind(e) == 1);
-                    if (foundLocals.Length > 0) return foundLocals;
-                }
-
-                // 방어구 로컬(kind == 2)을 제거하고 글로벌 stat만 남김
-                var nonArmourLocals = Array.FindAll(candidates, e => !(IsLocalStatEntry(e) && GetLocalStatKind(e) == 2));
-                if (nonArmourLocals.Length > 0 && Array.Exists(nonArmourLocals, e => !IsLocalStatEntry(e)))
-                {
-                    return Array.FindAll(nonArmourLocals, e => !IsLocalStatEntry(e));
-                }
-
-                // 방어구 로컬만 단독 매칭된 경우, 그룹 전체에서 글로벌 stat으로 대체
-                if (allGroupEntries != null && candidates.Length > 0)
-                {
-                    string globalText = Regex.Replace(candidates[0].Text ?? "", @"\((특정|Local)\)$", "").Trim();
-                    var foundGlobals = Array.FindAll(allGroupEntries, e => !IsLocalStatEntry(e) && (e.Text ?? "").Trim() == globalText);
-                    if (foundGlobals.Length > 0) return foundGlobals;
-                }
-
-                return nonArmourLocals.Length > 0 ? nonArmourLocals : candidates;
-            }
-
-            // 3. 방어구 (Armour):
-            // - 방어구 방어 옵션(방어도, 회피, 에쉴, 막기 등)이면 방어구 로컬(특정) 우선
-            // - 방어구에 붙은 공격 옵션(공속, 물피 추가 등)은 캐릭터 전체 적용이므로 무조건 글로벌 선택
-            if (isArmour)
-            {
-                var armourLocals = Array.FindAll(candidates, e => IsLocalStatEntry(e) && GetLocalStatKind(e) == 2);
-                if (armourLocals.Length > 0) return armourLocals;
-
-                // 글로벌 1개만 매칭되었는데, 그룹 내에 방어구 로컬(특정) 버전이 존재하는 경우 교체
-                if (candidates.Length == 1 && !IsLocalStatEntry(candidates[0]) && allGroupEntries != null)
-                {
-                    string localTextKR = (candidates[0].Text ?? "") + "(특정)";
-                    string localTextEN = (candidates[0].Text ?? "") + " (Local)";
-                    var foundLocals = Array.FindAll(allGroupEntries, e =>
-                        (e.Text == localTextKR || e.Text == localTextEN) && GetLocalStatKind(e) == 2);
-                    if (foundLocals.Length > 0) return foundLocals;
-                }
-
-                // 무기 로컬(kind == 1)을 제거하고 글로벌 stat만 남김
-                var nonWeaponLocals = Array.FindAll(candidates, e => !(IsLocalStatEntry(e) && GetLocalStatKind(e) == 1));
-                if (nonWeaponLocals.Length > 0 && Array.Exists(nonWeaponLocals, e => !IsLocalStatEntry(e)))
-                {
-                    return Array.FindAll(nonWeaponLocals, e => !IsLocalStatEntry(e));
-                }
-
-                // 무기 로컬만 단독 매칭된 경우, 그룹 전체에서 글로벌 stat으로 대체
-                if (allGroupEntries != null && candidates.Length > 0)
-                {
-                    string globalText = Regex.Replace(candidates[0].Text ?? "", @"\((특정|Local)\)$", "").Trim();
-                    var foundGlobals = Array.FindAll(allGroupEntries, e => !IsLocalStatEntry(e) && (e.Text ?? "").Trim() == globalText);
-                    if (foundGlobals.Length > 0) return foundGlobals;
-                }
-
-                return nonWeaponLocals.Length > 0 ? nonWeaponLocals : candidates;
-            }
-
-            return candidates;
         }
     }
 }
