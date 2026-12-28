@@ -44,6 +44,35 @@ namespace Poe2TradeSearch.Tests
                 Assert.True(correct, "[" + category + "/" + kind + "] " + line + " → " + (found.Length == 0 ? "찾지 못함" : string.Join(", ", found)) + " (정답 " + statId + ")");
         }
 
+        [Theory]
+        [InlineData("플라스크 충전 소모량 25% 감소", "stat_644456512", 25)] // 거래소에 "감소"로 있는 옵션
+        [InlineData("능력치 요구사항 35% 감소", "stat_3639275092", -35)]    // "증가"의 음수로만 있는 옵션
+        public void 감소_옵션의_부호가_맞는다(string line, string statId, double min)
+        {
+            StatMatch match = sKorean.Find(line, "armour", false);
+            Assert.EndsWith(statId, match.Entry.Id);
+            Assert.Equal(min, match.Min);
+        }
+
+        [Theory]
+        [InlineData("정신력 45(39-50)% 증가", "정신력 39% 증가")]
+        [InlineData("냉기 저항 +20%(18-24%)", "냉기 저항 +18%")]
+        [InlineData("플라스크 충전 소모량 24(25-23)% 감소", "플라스크 충전 소모량 23% 감소")]
+        [InlineData("능력치 요구사항 35% 감소", "능력치 요구사항 35% 감소")]
+        public void 최저값으로_바꾼다(string line, string expected)
+        {
+            Assert.Equal(expected, sKorean.ToLowestRoll(line));
+        }
+
+        // 같은 문구가 무기용과 캐릭터 전체용으로 나뉜다. 주얼은 전체용이어야 한다.
+        [Theory]
+        [InlineData("weapon", "stat_210067635")]
+        [InlineData("jewel", "stat_681332047")]
+        public void 공격_속도는_부위에_맞게_고른다(string category, string statId)
+        {
+            Assert.EndsWith(statId, sKorean.Find("공격 속도 10% 증가", category, false).Entry.Id);
+        }
+
         // 앱은 문구가 같은 stat을 묶어서 "하나 이상 일치"로 검색한다(CreateJson). 묶인 ID까지 모두 돌려준다.
         private static string[] SearchedIds(StatMatch match)
         {

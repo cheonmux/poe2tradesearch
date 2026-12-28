@@ -58,22 +58,52 @@ namespace Poe2TradeSearch
         /// <summary>옵션 한 줄에 맞는 stat을 찾는다. 없으면 null. category는 "weapon", "armour" 같은 첫 분류.</summary>
         internal StatMatch Find(string optLine, string category, bool isQuiver)
         {
-            // "감소"/"감폭"으로 끝나는 mod는 거래소에 "증가"/"증폭"(음수)으로만 존재 → 바꾸고 값 음수화.
-            bool wasDecrease = false;
             // 거래소 문구에는 마릿수가 없다("처음으로 발굴되는 룬 몬스터가 희귀 몬스터") → 숫자를 떼고 맞춘다.
-            string optMatch = Regex.Replace(optLine,
+            string line = Regex.Replace(optLine,
                 @"(처음으로 발굴되는 룬 몬스터)\s*[0-9]+(?:\([0-9]+-[0-9]+\))?마리가", "$1가");
-            if (Regex.IsMatch(optMatch, @"감소$"))
-            {
-                wasDecrease = true;
-                optMatch = Regex.Replace(optMatch, @"감소$", "증가");
-            }
-            else if (Regex.IsMatch(optMatch, @"감폭$"))
-            {
-                wasDecrease = true;
-                optMatch = Regex.Replace(optMatch, @"감폭$", "증폭");
-            }
 
+            // "감소"/"감폭"은 거래소에 그대로 있는 옵션(플라스크 충전 소모량 등)과
+            // "증가"/"증폭"의 음수로만 있는 옵션으로 나뉜다. 그대로 먼저 찾고, 없을 때만 바꿔서 찾는다.
+            StatMatch match = FindText(line, category, isQuiver, false);
+            if (match == null && IsDecrease(line))
+                match = FindText(line.Substring(0, line.Length - 2) + (line.EndsWith("감소") ? "증가" : "증폭"), category, isQuiver, true);
+            return match;
+        }
+
+        private static bool IsDecrease(string line)
+        {
+            return line.EndsWith("감소") || line.EndsWith("감폭");
+        }
+
+        /// <summary>
+        /// 최저값 검색: "41(39-42)" → "39", "+20%(18-24%)" → "+18%". 같은 등급(tier)의 최소 굴림값으로 바꾼다.
+        /// 부호(+/-)와 % 기호를 보존하여 stat 매칭을 유지한다. 범위 괄호가 없는 줄은 그대로 돌려준다.
+        /// </summary>
+        internal string ToLowestRoll(string line)
+        {
+            // 거래소에 "감소"로 있는 옵션은 범위가 "25(25-23)% 감소"처럼 거꾸로 올 수 있다 → 작은 쪽이 최저값.
+            bool canBeReversed = IsDecrease(line) && Contains(line);
+            return Regex.Replace(line,
+                @"([+-]?)[0-9]+(?:\.[0-9]+)?(%?)\s*\(\s*([+-]?[0-9]+(?:\.[0-9]+)?)(%?)\s*-([+-]?[0-9]+(?:\.[0-9]+)?)(?:%|\s)*\)",
+                m =>
+                {
+                    string minVal = m.Groups[3].Value;
+                    string otherVal = m.Groups[5].Value;
+                    if (canBeReversed && ToNumber(otherVal) < ToNumber(minVal)) minVal = otherVal;
+                    string sign = minVal.StartsWith("+") || minVal.StartsWith("-") ? "" : m.Groups[1].Value;
+                    string percent = m.Groups[2].Value != "" || m.Groups[4].Value != "" ? "%" : "";
+                    return sign + minVal + percent;
+                });
+        }
+
+        private static double ToNumber(string text)
+        {
+            return double.TryParse(text, NumberStyles.Any, CultureInfo.InvariantCulture, out double value) ? value : StatMatch.None;
+        }
+
+        // wasDecrease: "감소"를 "증가"로 바꿔 넣은 문구면 true. 찾은 값을 음수로 돌려준다.
+        private StatMatch FindText(string optMatch, string category, bool isQuiver, bool wasDecrease)
+        {
             if (!mIndex.TryGetValue(FilterIndexKey(optMatch), out List<IndexEntry> indexed)) return null;
             List<DataResult> results = new List<DataResult>();
             foreach (IndexEntry item in indexed)
@@ -150,7 +180,7 @@ namespace Poe2TradeSearch
         private static double ValueAt(MatchCollection numbers, int index, bool negate)
         {
             if (index < 0 || index >= numbers.Count) return StatMatch.None;
-            if (!double.TryParse(numbers[index].Value, NumberStyles.Any, CultureInfo.InvariantCulture, out double value)) return StatMatch.None;
+            double value = ToNumber(numbers[index].Value);
             // "감소" mod는 거래소에 "증가"(음수)로 존재 → 추출한 값을 음수로.
             return negate && value != StatMatch.None ? -value : value;
         }
@@ -318,6 +348,13 @@ namespace Poe2TradeSearch
                     if (foundGlobals.Length > 0) return foundGlobals;
                 }
                 return new DataEntrie[0];
+            }
+
+            // 주얼은 캐릭터 전체에 적용되므로 같은 문구가 둘이면 글로벌을 고른다("공격 속도 #% 증가" 등).
+            if (category == "jewel")
+            {
+                var globals = Array.FindAll(candidates, e => !IsLocalStatEntry(e));
+                return globals.Length > 0 ? globals : candidates;
             }
 
             // 2. 무기 (Weapon):

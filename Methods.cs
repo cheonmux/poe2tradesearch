@@ -592,24 +592,9 @@ namespace Poe2TradeSearch
                                 }
                             }
 
-                            // 최저값 검색: "41(39-42)" → "39", "+20%(18-24%)" → "+18%".
-                            // 같은 등급(tier)의 최소 굴림값으로 검색. 부호(+/-) 및 % 기호를 보존하여 stat 매칭 유지.
-                            // 범위 괄호가 없는 줄(일반 복사, 고정값 mod)은 매칭될 게 없어 그대로 통과.
-                            if (ckMinTier.IsChecked == true)
-                            {
-                                optLine = Regex.Replace(optLine,
-                                    @"([+-]?)[0-9]+(?:\.[0-9]+)?(%?)\s*\(\s*([+-]?[0-9]+(?:\.[0-9]+)?)(%?)\s*-(?:[+-]?[0-9]+(?:\.[0-9]+)?)(?:%|\s)*\)",
-                                    m =>
-                                    {
-                                        string sign = m.Groups[1].Value;
-                                        string pct1 = m.Groups[2].Value;
-                                        string minVal = m.Groups[3].Value;
-                                        string pct2 = m.Groups[4].Value;
-                                        string s = (minVal.StartsWith("+") || minVal.StartsWith("-")) ? "" : sign;
-                                        string p = (!string.IsNullOrEmpty(pct1) || !string.IsNullOrEmpty(pct2)) ? "%" : "";
-                                        return s + minVal + p;
-                                    });
-                            }
+                            // 최저값 검색: 같은 등급(tier)의 최소 굴림값으로 바꾼다.
+                            if (ckMinTier.IsChecked == true && mStatMatchers[z] != null)
+                                optLine = mStatMatchers[z].ToLowestRoll(optLine);
 
                             string[] asTmp = Regex.Replace(optLine, @" \([\w\s]+\)\: ", ": ").Split(':');
                             string asKey = asTmp[0].Trim();
