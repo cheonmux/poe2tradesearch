@@ -109,34 +109,16 @@ namespace Poe2TradeSearch
             btnSearch.Content = (is_kor ? "" : "글로벌 ") + "거래소에서 " + (isExchange ? "대량 " : "") + "찾기";
         }
 
-        // 퀄 20 환산 시 물리·총 DPS의 최대 오차. 환산하지 않으면 0.
-        private double mDpsSlack = 0;
+        private WeaponDps mWeaponDps = null; // 화면에 표시 중인 무기의 DPS
 
-        // 거래소 pdps/edps/dps와 같은 기준의 DPS. 반환: { 물리, 원소, 총(물리+원소+카오스) }
-        // 거래소는 타락하지 않은 퀄리티 20% 미만 무기의 물리 피해를 퀄 20으로 환산해 검색한다.
-        private double[] setDPS(string physical, string elemental, string chaos, string perSecond, string quality, bool corrupted)
+        private void ShowWeaponDps(WeaponDps dps)
         {
-            double attacksPerSecond = StrToDouble(Regex.Replace(perSecond, "[^0-9.]", ""), 0);
-            double qualityValue = StrToDouble(quality, 0);
-            double physicalDamage = DamageToDPS(physical);
-            bool toQuality20 = !corrupted && qualityValue < 20 && physicalDamage > 0;
-
-            // 거래소는 반올림 전 값으로 환산한다. 표시값으로 환산하면 최소·최대 피해가 각각 1.1까지 어긋난다.
-            mDpsSlack = toQuality20 ? 1.1 * attacksPerSecond : 0;
-            if (toQuality20) physicalDamage *= 120 / (100 + qualityValue);
-
-            double physicalDPS = physicalDamage / 2 * attacksPerSecond;
-            double elementalDPS = DamageToDPS(elemental) / 2 * attacksPerSecond;
-            double chaosDPS = DamageToDPS(chaos) / 2 * attacksPerSecond;
-            double totalDPS = physicalDPS + elementalDPS + chaosDPS;
-
-            int digits = toQuality20 ? 1 : 2;
-            lbDPS.Content = "DPS: P." + Math.Round(physicalDPS, digits).ToString() +
-                            " + E." + Math.Round(elementalDPS, digits).ToString() +
-                            " = T." + Math.Round(totalDPS, digits).ToString() +
-                            (toQuality20 ? " (퀄 20 기준)" : "");
-
-            return new double[] { physicalDPS, elementalDPS, totalDPS };
+            mWeaponDps = dps;
+            int digits = dps.IsConvertedToQuality20 ? 1 : 2;
+            lbDPS.Content = "DPS: P." + Math.Round(dps.Physical, digits).ToString() +
+                            " + E." + Math.Round(dps.Elemental, digits).ToString() +
+                            " = T." + Math.Round(dps.Total, digits).ToString() +
+                            (dps.IsConvertedToQuality20 ? " (퀄 20 기준)" : "");
         }
 
         /// <summary>
@@ -329,15 +311,13 @@ namespace Poe2TradeSearch
             finally { mExactUpdating = false; }
         }
 
-        // DPS 최솟값은 내림한 값이라 최댓값을 1 올려야 자기 자신이 포함된다. 퀄 20으로 환산했으면 오차만큼 더 넓힌다.
         // 유사(pseudo)는 다른 옵션까지 더한 총합이라 이 줄의 수치로 상한을 두지 않는다.
         private string GetExactMax(ComboBox cbOpt, string minText)
         {
             string id = (cbOpt.SelectedItem as FilterEntrie)?.ID ?? "";
             if (minText == "" || id.StartsWith("pseudo.")) return "";
             if (!id.StartsWith("equip.")) return minText;
-            double slack = id == "equip.edps" ? 0 : Math.Ceiling(mDpsSlack * 2);
-            return (StrToDouble(minText) + 1 + slack).ToString();
+            return mWeaponDps.GetExactMax(id.Substring("equip.".Length), StrToDouble(minText)).ToString();
         }
 
         // "정확히"가 켜진 동안 최소값이나 옵션 종류를 바꾸면 최대값도 맞춘다. 직접 고친 최대값은 그대로 둔다.
@@ -1175,19 +1155,20 @@ namespace Poe2TradeSearch
 
                         if (!is_unIdentify && cate_ids[0] == "weapon")
                         {
-                            double[] dps = setDPS(
+                            WeaponDps dps = WeaponDps.Calculate(
                                     lItemOption[PS.PhysicalDamage.Text[z]], lItemOption[PS.ElementalDamage.Text[z]], lItemOption[PS.ChaosDamage.Text[z]],
                                     lItemOption[PS.AttacksPerSecond.Text[z]], item_quality,
                                     lItemOption[PS.Corrupted.Text[z]] == "_TRUE_" || lItemOption[twiceCorruptedKey] == "_TRUE_"
                                 );
+                            ShowWeaponDps(dps);
 
                             // DPS 행 (거래소 equipment_filters). 기본 미체크, 최솟값은 내림해서 자기 자신이 빠지지 않게.
-                            string[] dpsIds = { "pdps", "edps", "dps" };
+                            string[] dpsIds = { WeaponDps.PhysicalId, WeaponDps.ElementalId, WeaponDps.TotalId };
                             string[] dpsLabels = { "물리 DPS", "원소 DPS", "총 DPS" };
                             for (int d = 0; d < dpsIds.Length && k < 10; d++)
                             {
-                                if (dps[d] <= 0) continue;
-                                double dpsMin = Math.Max(0, Math.Floor(dps[d] - (dpsIds[d] == "edps" ? 0 : mDpsSlack)));
+                                if (dps.Get(dpsIds[d]) <= 0) continue;
+                                double dpsMin = dps.GetSearchMin(dpsIds[d]);
 
                                 ComboBox cbDps = (ComboBox)this.FindName("cbOpt" + k);
                                 cbDps.Items.Add(new FilterEntrie("equip." + dpsIds[d], "DPS"));

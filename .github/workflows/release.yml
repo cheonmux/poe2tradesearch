@@ -39,6 +39,15 @@ jobs:
         Write-Host "Release version: $ver"
         "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
+    # 테스트가 실패하면 여기서 멈추므로 배포되지 않는다.
+    - name: Setup .NET (tests)
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Test
+      run: dotnet test tests/Tests.csproj
+
     - name: Update AssemblyInfo version
       shell: pwsh
       run: |

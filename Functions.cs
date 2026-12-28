@@ -637,22 +637,6 @@ namespace Poe2TradeSearch
             return def;
         }
 
-        // "4-1,305 (lightning), 10-20 (cold)" → 최소+최대의 합.
-        // 1,000 이상은 천 단위 쉼표가 붙으므로 먼저 뗀다. 원소 구분 쉼표는 뒤에 공백이 있어 남는다.
-        private double DamageToDPS(string damage)
-        {
-            double dps = 0;
-            try
-            {
-                string text = Regex.Replace(damage ?? "", @"\([^)]*\)", "");
-                text = Regex.Replace(text, @"(?<=[0-9]),(?=[0-9]{3})", "");
-                foreach (Match m in Regex.Matches(text, @"([0-9]+)\s*-\s*([0-9]+)"))
-                    dps += double.Parse(m.Groups[1].Value) + double.Parse(m.Groups[2].Value);
-            }
-            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("DamageToDPS 파싱 실패: " + ex.Message); }
-            return dps;
-        }
-
         private string SendHTTP(string entity, string urlString, int timeout = 5)
         {
             string result = "";

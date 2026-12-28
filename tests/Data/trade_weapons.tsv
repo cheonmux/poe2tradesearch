@@ -1,0 +1,98 @@
+# 2026-12-28 한국 거래소 매물 96개. 피해는 클립보드 표기(천 단위 쉼표)로 변환. pdps/edps/dps는 거래소가 준 값.
+# 이름	물리	원소	카오스	초당공격	퀄리티	타락	pdps	edps	dps
+부족 활	44-66 (augmented)	254-630 (elemental)		1.37	20	1	75.35	605.54	680.89
+부족 활	37-55 (augmented)	250-639 (elemental)		1.36		1	62.56	604.52	667.08
+부족 활	44-66 (augmented)	255-628 (elemental)		1.38	20	1	75.9	609.27	685.17
+부족 활	44-66 (augmented)	213-613 (elemental), 2-60 (elemental)		1.37	20	1	75.35	608.28	683.63
+부족 활	44-66 (augmented)	247-622 (elemental)		1.40	20	1	77	608.3	685.3
+부족 활	44-66 (augmented)	250-626 (elemental)		1.40	20	1	77	613.2	690.2
+부족 활	44-66 (augmented)	231-646 (elemental)		1.43	20	1	78.65	627.06	705.7
+부족 활	44-66 (augmented)	257-627 (elemental)		1.39	20	1	76.45	614.38	690.83
+부족 활	44-66 (augmented)	261-635 (elemental)		1.40	20	1	77	627.2	704.2
+부족 활	37-55 (augmented)	174-515 (elemental)		1.93		0	106.15	664.89	771.04
+공성 석궁	29-137 (augmented)	345-479 (elemental)		1.55	20	1	128.65	638.6	767.25
+몸 풀린 석궁	24-111 (augmented)	87-108 (elemental), 38-51 (elemental), 14-370 (elemental)		1.86		0	150.66	621.24	771.9
+아로새긴 석궁	36-108 (augmented)	220-323 (elemental), 86-130 (elemental)		1.60	20	0	115.2	607.2	722.4
+황량한 석궁	28-113 (augmented)	114-168 (elemental), 63-84 (elemental), 7-223 (elemental)		1.85		0	157.25	609.58	766.83
+황량한 석궁	34-136 (augmented)	271-421 (elemental)		1.75	20	1	148.75	605.5	754.25
+우아한 석궁	24-111 (augmented)	87-126 (elemental), 114-173 (elemental), 5-262 (elemental)		1.71		0	138.51	655.79	794.3
+황량한 석궁	34-136 (augmented)	322-477 (elemental)		1.55	20	0	131.75	619.23	750.98
+지옥불 석궁	22-127 (augmented)	61-142 (elemental), 117-175 (elemental), 12-325 (elemental)		1.50	20	1	111.75	624	735.75
+쌍둥이자리 석궁	35-142 (augmented)	340-533 (elemental)		1.55	20	1	137.18	676.58	813.75
+몸 풀린 석궁	29-133 (augmented)	223-334 (elemental), 98-138 (elemental)		1.60	20	0	129.6	634.4	764
+아코야의 창	44-83 (augmented)	80-128 (elemental), 68-97 (elemental), 7-145 (elemental)		1.92	20	0	121.92	504	625.92
+비행 창	56-95 (augmented)	89-133 (elemental), 82-136 (elemental), 6-137 (elemental)		1.89	20	1	142.7	550.94	693.63
+사원 창	20-80 (augmented)	89-135 (elemental), 17-30 (elemental), 24-274 (elemental)		1.91	20	0	95.5	543.4	638.9
+사원 창	20-80 (augmented)	36-67 (elemental), 62-95 (elemental), 19-293 (elemental)		1.77	20	0	88.5	506.22	594.72
+사원 창	20-80 (augmented)	259-386 (elemental), 17-67 (elemental)		1.55	20	1	77.5	564.98	642.48
+사원 창	17-67 (augmented)	69-129 (elemental), 18-27 (elemental), 26-303 (elemental)		1.77		0	88.5	506.22	594.72
+비행 창	56-95 (augmented)	101-134 (elemental), 18-28 (elemental), 4-231 (elemental)		1.94	20	0	146.47	500.52	646.99
+사원 창	17-67 (augmented)	91-150 (elemental), 17-31 (elemental), 19-292 (elemental)		1.74		0	87	522	609
+사원 창	17-67 (augmented)	75-118 (elemental), 19-31 (elemental), 23-302 (elemental)		1.91		0	95.5	542.44	637.94
+사원 창	17-67 (augmented)	100-149 (elemental), 20-329 (elemental)		1.81		0	90.5	541.19	631.69
+몽환의 육척봉	213-288 (augmented)	57-93 (elemental), 74-92 (elemental)		1.40		0	421.4	221.2	642.6
+몽환의 육척봉	277-408 (augmented)	88-126 (elemental)		1.40		0	575.4	149.8	725.2
+몽환의 육척봉	279-377 (augmented)	3-81 (elemental)		1.40		0	551.6	58.8	610.4
+비호 육척봉	85-141 (augmented)	103-177 (elemental), 6-262 (elemental)		1.61		0	218.16	441.14	659.3
+몽환의 육척봉	316-471 (augmented)	17-27 (elemental)		1.40	13	0	584.5	30.8	615.3
+몽환의 육척봉	212-287 (augmented)	117-142 (elemental)		1.40		0	419.3	181.3	600.6
+몽환의 육척봉	216-292 (augmented)	108-173 (elemental), 18-324 (elemental)		1.40		0	427.7	436.1	863.8
+몽환의 육척봉	227-314 (augmented)	3-211 (elemental)		1.40		0	454.3	149.8	604.1
+몽환의 육척봉	224-303 (augmented)	50-68 (elemental), 9-187 (elemental)		1.40		0	442.4	219.8	662.2
+룬숙련 수호하는 육척봉	253-418 (augmented)			1.61		0	648.03	0	648.03
+신성한 대형 망치	289-624 (augmented)	63-89 (elemental)		1.31		0	717.88	99.56	817.44
+거대한 대망치	347-467 (augmented)	110-174 (elemental)		1.30		0	635.05	184.6	819.65
+거대한 대망치	420-592 (augmented)	2-134 (elemental)		1.21		0	735.07	82.28	817.36
+거대한 대망치	369-591 (augmented)	69-103 (elemental)		1.21		0	696.96	104.06	801.02
+거대한 대망치	513-734 (augmented)	29-45 (elemental), 12-26 (elemental)		1.19	20	1	741.96	66.64	808.61
+거대한 대망치	523-746 (augmented)	1-105 (elemental)		1.21	20	0	767.75	64.13	831.88
+폐허의 대형 망치	455-567 (augmented)	106-146 (elemental)		1.36	20	0	694.96	171.36	866.32
+거대한 대망치	329-491 (augmented)	139-207 (elemental)		1.24		0	609.46	214.52	823.98
+거대한 대망치	519-738 (augmented)	48-70 (elemental)		1.21	20	1	760.49	71.39	831.88
+거대한 대망치	497-724 (augmented)	55-85 (elemental)		1.19	20	1	726.5	83.3	809.8
+재껍질 부적	51-107 (augmented)	530-702 (elemental)		1.02		0	96.39	628.32	724.71
+재껍질 부적	51-107 (augmented)	564-723 (elemental)		1.00		0	94.5	643.5	738
+사형수의 부적	63-106 (augmented)	4-999 (elemental)		1.32		0	133.98	661.98	795.96
+재껍질 부적	51-107 (augmented)	567-693 (elemental)		1.01		0	95.45	636.3	731.75
+사형수의 부적	63-106 (augmented)	1-1,036 (elemental)		1.31		0	132.97	679.24	812.2
+사형수의 부적	63-106 (augmented)	3-1,035 (elemental)		1.33		0	135	690.27	825.27
+재껍질 부적	55-116 (augmented)	593-748 (elemental)		0.96	8	0	90.72	643.68	734.4
+재껍질 부적	52-108 (augmented)	576-725 (elemental)		0.96	1	0	90.72	624.48	715.2
+재껍질 부적	55-116 (augmented)	558-746 (elemental)		1.01	8	0	95.45	658.52	753.97
+사형수의 부적	63-106 (augmented)	4-1,045 (elemental)		1.31		0	132.97	687.1	820.06
+테두리 철퇴	125-195 (augmented)	81-122 (elemental)		1.45		0	278.4	147.17	425.58
+테두리 철퇴	177-265 (augmented)			1.70		0	450.5	0	450.5
+고통 곤봉	171-287 (augmented)			1.70		0	466.65	0	466.65
+고통 곤봉	158-250 (augmented)	28-50 (elemental)		1.45		0	354.53	56.55	411.08
+테두리 철퇴	173-260 (augmented)			1.71		0	444.6	0	444.6
+테두리 철퇴	214-321 (augmented)			1.70	20	1	454.75	0	454.75
+고통 곤봉	168-283 (augmented)			1.68		0	454.44	0	454.44
+녹아내린 망치	37-61 (augmented)	77-128 (elemental), 37-59 (elemental), 1-163 (elemental)		1.40		0	81.9	325.5	407.4
+테두리 철퇴	100-150 (augmented)	101-143 (elemental), 2-56 (elemental)		1.45		0	217.5	218.95	436.45
+약탈하는 철퇴	88-145 (augmented)	96-153 (elemental), 29-36 (elemental)		1.40		0	196	219.8	415.8
+상서로운 장검	173-276 (augmented)	140-203 (elemental), 49-69 (elemental)		1.56	20	0	350.22	359.58	709.8
+칸다	190-353 (augmented)	133-215 (elemental)		1.49	5	0	461.9	259.26	721.16
+상서로운 장검	129-214 (augmented)	128-187 (elemental), 47-75 (elemental), 7-148 (elemental)		1.56	20	0	267.54	461.76	729.3
+상서로운 장검	230-388 (augmented)	108-181 (elemental)		1.55	20	1	478.95	223.98	702.93
+상서로운 장검	181-303 (augmented)	45-65 (elemental), 3-322 (elemental)		1.54	20	1	372.68	334.95	707.63
+폭군 칼날	218-454 (augmented)	132-198 (elemental)		1.43	20	0	480.48	235.95	716.43
+유연한 검	233-439 (augmented)	85-113 (elemental)		1.64	20	0	551.04	162.36	713.4
+대검	360-844 (augmented)	46-61 (elemental)		1.13	20	1	680.26	60.45	740.71
+상서로운 장검	326-532 (augmented)	108-172 (elemental)		1.25	20	1	536.25	175	711.25
+대검	208-488 (augmented)	132-198 (elemental)		1.21		0	505.78	199.65	705.43
+사형수의 부적	76-127 (augmented)	7-1,290 (elemental)		1.31	20	1	132.97	849.54	982.5
+거대한 대망치	538-816 (augmented)	15-272 (elemental)		1.21	20	0	819.17	173.64	992.81
+사형수의 부적	76-127 (augmented)	7-1,270 (elemental)		1.35	20	1	137.03	861.98	999
+사형수의 부적	76-127 (augmented)	2-1,195 (elemental)		1.40	20	1	142.1	837.9	980
+사형수의 부적	63-106 (augmented)	6-1,330 (elemental)		1.32		1	111.54	881.76	993.3
+사형수의 부적	76-127 (augmented)	6-1,272 (elemental)		1.35	20	1	137.03	862.65	999.68
+거대한 대망치	559-815 (augmented)	24-35 (elemental)		1.38	24	1	948.06	40.71	988.77
+사형수의 부적	76-127 (augmented)	4-1,305 (elemental)		1.31	20	1	132.97	857.4	990.36
+대검	393-864 (augmented)	7-327 (elemental)		1.24	20	0	779.34	207.08	986.42
+사형수의 부적	76-127 (augmented)	10-1,297 (elemental)		1.31	20	1	132.97	856.09	989.05
+트라투스 대포	427-991 (augmented)			1.40	30	1	992.6	0	992.6
+트라투스 대포	456-964 (augmented)			1.40	20	0	994	0	994
+사브르	291-502 (augmented)	88-140 (elemental)		1.92	29	1	761.28	218.88	980.16
+칼구르 절단도	270-541 (augmented)	2-234 (elemental)		1.88	28	1	762.34	221.84	984.18
+비행 창	377-641 (augmented)			1.94	27	0	987.46	0	987.46
+비행 창	380-640 (augmented)			1.96	28	1	999.6	0	999.6
