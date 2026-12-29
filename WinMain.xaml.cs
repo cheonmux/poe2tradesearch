@@ -1,3 +1,4 @@
+// 0.5.22 (2026-12-30): 거래소 옵션 목록 자동 갱신 수정
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -148,10 +149,14 @@ namespace Poe2TradeSearch
             // 새 버전 확인 (백그라운드, 실패는 조용히 무시)
             CheckUpdate(false);
 
-            // 1시간마다 백그라운드 업데이트 자동 감지
+            // 1시간마다 새 버전과 오래된 거래소 데이터를 확인
             DispatcherTimer updateCheckTimer = new DispatcherTimer();
             updateCheckTimer.Interval = TimeSpan.FromHours(1);
-            updateCheckTimer.Tick += (s, ev) => CheckUpdate(false);
+            updateCheckTimer.Tick += (s, ev) =>
+            {
+                CheckUpdate(false);
+                RefreshDataIfStale();
+            };
             updateCheckTimer.Start();
 
             /////////////////

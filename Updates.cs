@@ -1,3 +1,4 @@
+// 0.5.22 (2026-12-30): 거래소 옵션 목록 자동 갱신 수정
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -134,7 +135,7 @@ namespace Poe2TradeSearch
 
                     success = true;
                 }
-                catch (Exception ex) { System.Diagnostics.Debug.WriteLine(prefix + " 데이터 받기 실패: " + ex.Message); }
+                catch (Exception ex) { AppLog.Write("[REFRESH] " + prefix + " 데이터 받기 실패: " + ex.Message + "\r\n"); }
             });
 
             thread.Start();
@@ -146,8 +147,11 @@ namespace Poe2TradeSearch
         // 거래소 데이터(Filters/Items/Static)가 이 시간보다 오래됐으면 다시 받는다.
         private const double DataRefreshHours = 24;
 
-        // 앱 시작 시 1회 호출 (실행 중일 때만 동작). 파일이 없을 때만 받던 탓에 패치 후 신규 mod/베이스가 매칭 안 되던 문제 해결.
-        // 백그라운드에서 받고, 성공한 데이터만 메모리에 교체한다. 실패하면 기존 파일을 그대로 쓴다.
+        // 갱신이 겹치지 않게 막는다. UI 스레드에서만 읽고 쓴다.
+        private bool mDataRefreshing = false;
+
+        // 앱 시작 시와 1시간마다 호출. 패치로 추가된 mod/베이스가 옛 목록 때문에 매칭되지 않는 시간을 줄인다.
+        // 백그라운드에서 받고, 성공한 데이터만 메모리에 교체한다. 실패하면 기존 파일을 그대로 쓰고 다음 시간에 다시 시도한다.
         private void RefreshDataIfStale()
         {
 #if DEBUG
@@ -155,33 +159,65 @@ namespace Poe2TradeSearch
 #else
             string path = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) + "\\data\\";
 #endif
-            // 파일 수정 시각 기준: 기존 파일엔 upddate가 없는 경우가 있어 신뢰할 수 없다.
-            DateTime lastWrite = File.Exists(path + "FiltersKO.txt") ? File.GetLastWriteTimeUtc(path + "FiltersKO.txt") : DateTime.MinValue;
-            if ((DateTime.UtcNow - lastWrite).TotalHours < DataRefreshHours) return;
+            if (mDataRefreshing) return;
+            if (!IsDataStale(path, "Filters") && !IsDataStale(path, "Items") && !IsDataStale(path, "Static")) return;
+
+            mDataRefreshing = true;
+            ShowDataState("거래소 데이터 갱신 중…", "최신 옵션 목록을 받고 있습니다. 끝나기 전에는 새로 추가된 옵션이 인식되지 않을 수 있습니다.");
 
             System.Threading.Tasks.Task.Run(() =>
             {
-                try
+                // 하나가 실패해도 나머지는 받는다. 옵션 목록(Filters)이 가장 중요하므로 먼저 받아 바로 적용한다.
+                bool filters = RefreshPair(path, "Filters", FilterDataUpdate, data =>
                 {
-                    PoeData[] filters = FilterDataUpdate(path) ? ReadDataPair(path, "Filters") : null;
-                    PoeData[] items = ItemDataUpdate(path) ? ReadDataPair(path, "Items") : null;
-                    PoeData[] statics = StaticDataUpdate(path) ? ReadDataPair(path, "Static") : null;
+                    mFilterData = data;
+                    BuildFilterIndex(0);
+                    BuildFilterIndex(1);
+                });
+                bool items = RefreshPair(path, "Items", ItemDataUpdate, data => mItemsData = data);
+                bool statics = RefreshPair(path, "Static", StaticDataUpdate, data => mStaticData = data);
 
-                    // 파싱(UI 스레드)과 겹치지 않게 교체는 UI 스레드에서.
-                    Dispatcher.BeginInvoke((Action)(() =>
-                    {
-                        if (filters != null)
-                        {
-                            mFilterData = filters;
-                            BuildFilterIndex(0);
-                            BuildFilterIndex(1);
-                        }
-                        if (items != null) mItemsData = items;
-                        if (statics != null) mStaticData = statics;
-                    }));
-                }
-                catch (Exception ex) { System.Diagnostics.Debug.WriteLine("데이터 자동 갱신 실패: " + ex.Message); }
+                Dispatcher.BeginInvoke((Action)(() =>
+                {
+                    mDataRefreshing = false;
+                    if (filters && items && statics) ShowDataState("", null);
+                    else ShowDataState("⚠ 거래소 데이터 갱신 실패", "이전에 받은 목록을 사용합니다. 새로 추가된 옵션이 인식되지 않을 수 있습니다.\n1시간 안에 자동으로 다시 시도하며, 앱을 다시 켜면 바로 시도합니다.");
+                }));
             });
+        }
+
+        // 파일 수정 시각 기준: 기존 파일엔 upddate가 없는 경우가 있어 신뢰할 수 없다.
+        private static bool IsDataStale(string path, string prefix)
+        {
+            return Array.Exists(new[] { "KO.txt", "EN.txt" }, x =>
+                !File.Exists(path + prefix + x)
+                || (DateTime.UtcNow - File.GetLastWriteTimeUtc(path + prefix + x)).TotalHours >= DataRefreshHours);
+        }
+
+        // 오래된 데이터만 받아 교체한다. 받을 필요가 없었거나 성공하면 true.
+        private bool RefreshPair(string path, string prefix, Func<string, bool> download, Action<PoeData[]> apply)
+        {
+            try
+            {
+                if (!IsDataStale(path, prefix)) return true;
+                if (!download(path)) return false;
+
+                PoeData[] data = ReadDataPair(path, prefix);
+                // 파싱(UI 스레드)과 겹치지 않게 교체는 UI 스레드에서.
+                Dispatcher.BeginInvoke((Action)(() => apply(data)));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("[REFRESH] " + prefix + " 갱신 실패: " + ex.Message + "\r\n");
+                return false;
+            }
+        }
+
+        private void ShowDataState(string text, string toolTip)
+        {
+            tbDataState.Text = text;
+            tbDataState.ToolTip = toolTip;
         }
 
         // {prefix}KO.txt, {prefix}EN.txt → [0]=KO, [1]=EN

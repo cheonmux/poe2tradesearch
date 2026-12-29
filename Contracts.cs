@@ -1,3 +1,4 @@
+// 0.5.22 (2026-12-30): 거래소 옵션 목록 자동 갱신 수정
 using System.Collections.Generic;
 using System.Runtime.Serialization;
 using System.Windows;
@@ -136,7 +137,7 @@ namespace Poe2TradeSearch
                         new ConfigShortcut { Keycode = 113, Ctrl = false, Value = "{ENTER}/hideout{ENTER}" },
                         new ConfigShortcut { Keycode = 116, Ctrl = false, Value = "{ENTER}/remaining{ENTER}" }
                     },
-                    Version = new string[] { "0.5.21", "0.5.21.0" }
+                    Version = new string[] { "0.5.22", "0.5.22.0" }
                 };
             }
         }

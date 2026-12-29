@@ -191,8 +191,10 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
+    <!-- Filters는 복사하지 않는다: 저장소의 옛 목록이 앱이 받아 둔 최신 목록을 덮어쓴다. 없으면 앱이 첫 실행 때 받는다. -->
+    <!-- 0.5.22 (2026-12-30): 거래소 옵션 목록 자동 갱신 수정 -->
     <PostBuildEvent>
-xcopy /Y /E "$(ProjectDir)_POE_Data\*" "$(TargetDir)data\"
+xcopy /Y "$(ProjectDir)_POE_Data\Parser.txt" "$(TargetDir)data\"
 if exist "$(TargetDir)data\Config.txt" del "$(TargetDir)data\Config.txt"
     </PostBuildEvent>
   </PropertyGroup>
