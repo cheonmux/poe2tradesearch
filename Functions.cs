@@ -5,7 +5,6 @@ using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Runtime.InteropServices;
-using System.Runtime.Serialization.Json;
 using System.Security.Principal;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -404,29 +403,6 @@ namespace Poe2TradeSearch
         }
     }
 
-    internal static class Json
-    {
-        internal static string Serialize<T>(object obj) where T : class
-        {
-            DataContractJsonSerializer dcsJson = new DataContractJsonSerializer(typeof(T));
-            using (MemoryStream mS = new MemoryStream())
-            {
-                dcsJson.WriteObject(mS, obj);
-                return Encoding.UTF8.GetString(mS.ToArray());
-            }
-        }
-
-        internal static T Deserialize<T>(string strData) where T : class
-        {
-            DataContractJsonSerializer dcsJson = new DataContractJsonSerializer(typeof(T));
-            byte[] byteArray = Encoding.UTF8.GetBytes(strData);
-            using (MemoryStream mS = new MemoryStream(byteArray))
-            {
-                return (dcsJson.ReadObject(mS) as T);
-            }
-        }
-    }
-
     public partial class WinMain : Window
     {
         // 거래소 API가 반환한 id(검색 id / listing id)를 URL·Process.Start에 쓰기 전 검증.
@@ -639,6 +615,12 @@ namespace Poe2TradeSearch
 
         private string SendHTTP(string entity, string urlString, int timeout = 5)
         {
+            return SendHTTP(entity, urlString, timeout, out _);
+        }
+
+        private string SendHTTP(string entity, string urlString, int timeout, out TradeSearchError badRequest)
+        {
+            badRequest = null;
             string result = "";
 
             try
@@ -703,11 +685,28 @@ namespace Poe2TradeSearch
                     {
                         CaptureRateLimit(resp);
                         status = ((int)resp.StatusCode).ToString();
+                        if (resp.StatusCode == HttpStatusCode.BadRequest && entity != null)
+                        {
+                            // 응답을 닫기 전에 거래소 오류만 읽는다. HTML 오류 페이지 등은 기록하지 않는다.
+                            badRequest = new TradeSearchError();
+                            try
+                            {
+                                using (var reader = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                                {
+                                    var buffer = new char[4096];
+                                    int length = reader.ReadBlock(buffer, 0, buffer.Length);
+                                    badRequest = TradeSearchError.Parse(new string(buffer, 0, length));
+                                }
+                            }
+                            catch (Exception ex) { Debug.WriteLine(ex.Message); }
+                        }
                     }
                 }
 
                 AppLog.Write(string.Format("[SENDHTTP] {0} STATUS:{1} URL:{2}\r\nERR:{3}\r\nBODY:{4}\r\n\r\n",
-                    wex.GetType().Name, status, urlString, wex.Message, entity ?? "null"));
+                    wex.GetType().Name, status, urlString, wex.Message +
+                    (badRequest?.Error == null ? "" : " " + badRequest.Error.Code + " " +
+                        (badRequest.Error.Message ?? "").Replace("\r", " ").Replace("\n", " ")), entity ?? "null"));
                 return null;
             }
             catch (Exception ex)

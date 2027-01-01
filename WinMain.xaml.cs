@@ -291,7 +291,7 @@ namespace Poe2TradeSearch
             }
             else
             {
-                sEntity = CreateJson(GetItemOptions(), false);
+                sEntity = CreateJson(GetItemOptions());
 
                 if (sEntity == null || sEntity == "")
                 {
@@ -299,75 +299,57 @@ namespace Poe2TradeSearch
                     return;
                 }
 
-                if (mConfigData.Options.ServerRedirect)
+                if (RateLimit.IsBlocked(out double blockedSec))
                 {
-                    Process.Start(RS.TradeApi[RS.ServerLang] + RS.ServerType + "/?redirect&source=" + Uri.EscapeDataString(sEntity));
+                    ForegroundMessage(
+                        string.Format("거래소 요청 제한 중입니다. {0}초 후 다시 시도하세요.", (int)Math.Ceiling(blockedSec)),
+                        "거래소 요청 제한", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
                 }
-                else
+
+                ItemBaseName searchedItem = mItemBaseName;
+                string tradeUrl = RS.TradeUrl[RS.ServerLang] + RS.ServerType;
+                string apiUrl = RS.TradeApi[RS.ServerLang] + RS.ServerType;
+                string browserUrl = null;
+                btnSearch.IsEnabled = false;
+                try
                 {
-                    double blockedSec;
-                    if (RateLimit.IsBlocked(out blockedSec))
+                    // 일반 검색은 짧은 결과 링크를 사용한다. 복잡도 초과 시 로그인된 브라우저에
+                    // 같은 조건을 전달한다. 기존 /api/.../?redirect&source= 주소는 404를 반환한다.
+                    if (!mConfigData.Options.ServerRedirect && sEntity != mComplexQuery)
                     {
-                        int sec = (int)Math.Ceiling(blockedSec);
-                        ForegroundMessage(
-                            string.Format("너무 잦은 검색으로 인해 거래소 요청이 일시 제한되었습니다.\n{0}초 후에 다시 시도해주세요. (Rate Limit)", sec),
-                            "거래소 요청 제한",
-                            MessageBoxButton.OK, MessageBoxImage.Warning
-                        );
-                        return;
-                    }
-
-                    // 응답을 기다리는 동안 UI를 막지 않는다. 버튼은 중복 요청을 막기 위해 잠근다.
-                    ItemBaseName searchedItem = mItemBaseName;
-                    string request_result = null;
-                    btnSearch.IsEnabled = false;
-                    try
-                    {
-                        request_result = await System.Threading.Tasks.Task.Run(() =>
+                        TradeSearchError badRequest = null;
+                        string response = await System.Threading.Tasks.Task.Run(() =>
+                            SendHTTP(sEntity, apiUrl, mConfigData.Options.ServerTimeout, out badRequest));
+                        if (!string.IsNullOrEmpty(response))
                         {
-                            string response = SendHTTP(sEntity, RS.TradeApi[RS.ServerLang] + RS.ServerType, mConfigData.Options.ServerTimeout);
-                            if (!string.IsNullOrEmpty(response))
-                            {
-                                try
-                                {
-                                    ResultData resultData = Json.Deserialize<ResultData>(response);
-                                    // API 응답 id를 브라우저로 열기 전 검증 (URL 조작/명령 탈취 방지)
-                                    if (IsSafeTradeId(resultData.ID))
-                                        Process.Start(RS.TradeUrl[RS.ServerLang] + RS.ServerType + "/" + resultData.ID);
-                                }
-                                catch (Exception ex) { AppLog.Write("[BROWSER] 열기 실패: " + ex.Message + "\r\n"); }
-                            }
-                            return response;
-                        });
-                    }
-                    finally { btnSearch.IsEnabled = true; }
-
-                    if ((request_result ?? "") == "")
-                    {
-                        if (RateLimit.IsBlocked(out blockedSec))
-                        {
-                            int sec = (int)Math.Ceiling(blockedSec);
-                            ForegroundMessage(
-                                string.Format("너무 잦은 검색으로 인해 거래소 요청이 일시 제한되었습니다.\n{0}초 후에 다시 시도해주세요. (Rate Limit)", sec),
-                                "거래소 요청 제한",
-                                MessageBoxButton.OK, MessageBoxImage.Warning
-                            );
+                            ResultData result = Json.Deserialize<ResultData>(response);
+                            if (!IsSafeTradeId(result?.ID))
+                                throw new InvalidOperationException("거래소 검색 ID가 올바르지 않습니다.");
+                            browserUrl = tradeUrl + "/" + result.ID;
                         }
-                        else
+                        else if (badRequest?.TooComplex != true)
                         {
-                            ForegroundMessage(
-                                "현재 거래소 접속이 원활하지 않을 수 있습니다." + '\n'
-                                + "한/영 서버의 거래소 접속을 확인 하신후 다시 시도하세요.",
-                                "검색 실패",
-                                MessageBoxButton.OK, MessageBoxImage.Information
-                            );
+                            string message = badRequest != null ? "거래소가 검색 조건을 거부했습니다 (400)."
+                                : "거래소에 연결할 수 없습니다. 잠시 후 다시 시도하세요.";
+                            if (RateLimit.IsBlocked(out blockedSec))
+                                message = string.Format("거래소 요청 제한 중입니다. {0}초 후 다시 시도하세요.", (int)Math.Ceiling(blockedSec));
+                            ForegroundMessage(message, "검색 실패", MessageBoxButton.OK, MessageBoxImage.Information);
+                            return;
                         }
-                        return;
                     }
-
-                    // 기다리는 사이 다른 아이템을 복사했으면 그 시세 창은 닫지 않는다.
-                    if (!ReferenceEquals(searchedItem, mItemBaseName)) return;
+                    Process.Start(browserUrl ?? (tradeUrl + "?q=" + Uri.EscapeDataString(sEntity)));
                 }
+                catch (Exception ex)
+                {
+                    AppLog.Write("[BROWSER] 열기 실패: " + ex.Message + "\r\n");
+                    ForegroundMessage("거래소 검색 화면을 열 수 없습니다.", "검색 실패", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+                finally { btnSearch.IsEnabled = true; }
+
+                // 기다리는 사이 다른 아이템을 복사했으면 그 시세 창은 닫지 않는다.
+                if (!ReferenceEquals(searchedItem, mItemBaseName)) return;
             }
 
             Hide();
